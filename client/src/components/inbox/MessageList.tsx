@@ -56,7 +56,7 @@ export function MessageList({ messages, currentUser }: MessageListProps) {
                   : "bg-white dark:bg-card border border-border text-foreground rounded-bl-none"
               )}
             >
-              {(msg.type === "imagem" || msg.type === "image") ? (
+              {(msg.type === "imagem" || (msg.type as string) === "image") ? (
                  <div className="space-y-2">
                    <div className="rounded-lg bg-black/10 w-full h-40 flex items-center justify-center text-xs">
                      Anexo de Imagem

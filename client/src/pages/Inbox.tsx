@@ -230,7 +230,7 @@ export default function Inbox() {
             ) : (
               <MessageList 
                 messages={activeConversation?.messages || []} 
-                currentUser={user} 
+                currentUser={user ?? null} 
               />
             )}
 
