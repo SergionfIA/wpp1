@@ -4,13 +4,13 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // === ENUMS ===
-export const userRoleEnum = pgEnum("user_role", ["admin", "supervisor", "agent", "read_only"]);
-export const conversationStatusEnum = pgEnum("conversation_status", ["open", "waiting", "solved"]);
-export const messageTypeEnum = pgEnum("message_type", ["text", "image", "document", "audio", "template"]);
+export const userRoleEnum = pgEnum("user_role", ["admin", "supervisor", "atendente", "leitura"]);
+export const conversationStatusEnum = pgEnum("conversation_status", ["aberto", "aguardando", "resolvido"]);
+export const messageTypeEnum = pgEnum("message_type", ["texto", "imagem", "documento", "audio", "template"]);
 
 // === TABLES ===
 
-// Companies (Tenants)
+// Empresas (Tenants)
 export const companies = pgTable("companies", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -21,18 +21,18 @@ export const companies = pgTable("companies", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Users
+// Usuários
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   name: text("name").notNull(),
-  role: userRoleEnum("role").default("agent").notNull(),
+  role: userRoleEnum("role").default("atendente").notNull(),
   companyId: integer("company_id").references(() => companies.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Contacts (Customers)
+// Contatos (Clientes)
 export const contacts = pgTable("contacts", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").references(() => companies.id).notNull(),
@@ -43,7 +43,7 @@ export const contacts = pgTable("contacts", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Queues
+// Filas
 export const queues = pgTable("queues", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").references(() => companies.id).notNull(),
@@ -53,52 +53,52 @@ export const queues = pgTable("queues", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Conversations
+// Conversas
 export const conversations = pgTable("conversations", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").references(() => companies.id).notNull(),
   contactId: integer("contact_id").references(() => contacts.id).notNull(),
   assignedToId: integer("assigned_to_id").references(() => users.id),
   queueId: integer("queue_id").references(() => queues.id),
-  status: conversationStatusEnum("status").default("open").notNull(),
+  status: conversationStatusEnum("status").default("aberto").notNull(),
   lastMessageAt: timestamp("last_message_at").defaultNow(),
   unreadCount: integer("unread_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Messages
+// Mensagens
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
   conversationId: integer("conversation_id").references(() => conversations.id).notNull(),
-  type: messageTypeEnum("type").default("text").notNull(),
+  type: messageTypeEnum("type").default("texto").notNull(),
   content: text("content").notNull(),
   fromMe: boolean("from_me").notNull(),
   whatsappMessageId: text("whatsapp_message_id"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Chatbot Flows
+// Fluxos do Chatbot
 export const chatbotFlows = pgTable("chatbot_flows", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").references(() => companies.id).notNull(),
   name: text("name").notNull(),
   active: boolean("active").default(false),
   triggerKeyword: text("trigger_keyword"),
-  nodes: jsonb("nodes").$type<any[]>().notNull(), // Stores the visual nodes
-  edges: jsonb("edges").$type<any[]>().notNull(), // Stores the connections
+  nodes: jsonb("nodes").$type<any[]>().notNull(),
+  edges: jsonb("edges").$type<any[]>().notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Google Integrations
+// Integrações Google
 export const googleIntegrations = pgTable("google_integrations", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").references(() => companies.id).notNull(),
-  calendarId: text("calendar_id"), // The specific calendar to sync
-  credentials: jsonb("credentials"), // OAuth tokens
+  calendarId: text("calendar_id"),
+  credentials: jsonb("credentials"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Appointments
+// Agendamentos
 export const appointments = pgTable("appointments", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").references(() => companies.id).notNull(),
@@ -108,11 +108,11 @@ export const appointments = pgTable("appointments", {
   title: text("title").notNull(),
   description: text("description"),
   googleEventId: text("google_event_id"),
-  status: text("status").default("confirmed"),
+  status: text("status").default("confirmado"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// === RELATIONS ===
+// === RELAÇÕES ===
 export const companiesRelations = relations(companies, ({ many }) => ({
   users: many(users),
   contacts: many(contacts),

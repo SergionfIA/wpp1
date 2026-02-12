@@ -29,7 +29,7 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // === AUTH SETUP ===
+  // === CONFIGURAÇÃO DE SESSÃO ===
   const SessionStore = MemoryStore(session);
   app.use(
     session({
@@ -70,7 +70,7 @@ export async function registerRoutes(
     }
   });
 
-  // === AUTH ROUTES ===
+  // === ROTAS DE AUTENTICAÇÃO ===
   app.post(api.auth.login.path, passport.authenticate("local"), (req, res) => {
     res.json(req.user);
   });
@@ -89,13 +89,10 @@ export async function registerRoutes(
 
   // === WEBHOOK (Meta WhatsApp) ===
   app.get("/api/webhook/meta", (req, res) => {
-    // Verify token verification
     const mode = req.query["hub.mode"];
     const token = req.query["hub.verify_token"];
     const challenge = req.query["hub.challenge"];
 
-    // In a real app, check against company.whatsappVerifyToken
-    // For MVP/Demo, we assume a static token or check against first company
     if (mode === "subscribe" && token === "my_verify_token") {
       res.status(200).send(challenge);
     } else {
@@ -104,12 +101,6 @@ export async function registerRoutes(
   });
 
   app.post("/api/webhook/meta", async (req, res) => {
-    // Handle incoming messages
-    // Simplified logic for MVP:
-    // 1. Extract phone number and message
-    // 2. Find/Create contact
-    // 3. Create message in DB
-    // 4. (Optional) Trigger chatbot logic
     try {
       const entry = req.body.entry?.[0];
       const changes = entry?.changes?.[0];
@@ -117,45 +108,39 @@ export async function registerRoutes(
       const message = value?.messages?.[0];
 
       if (message) {
-        const from = message.from; // Phone number
+        const from = message.from;
         const text = message.text?.body || "";
         const type = message.type;
-        const companyId = 1; // Default to first company for demo
+        const companyId = 1;
 
-        // Find/Create Contact
         let contact = await storage.getContactByPhone(companyId, from);
         if (!contact) {
           contact = await storage.createContact({
             companyId,
             phone: from,
             name: value?.contacts?.[0]?.profile?.name || from,
-            tags: ["New"],
+            tags: ["Novo"],
           });
         }
 
-        // Find/Create Conversation
-        let conversations = await storage.getConversations(companyId, { status: "open" });
-        // Filter by contact manually since storage method is simplified
+        let conversations = await storage.getConversations(companyId, { status: "aberto" });
         let conversation = conversations.find(c => c.contactId === contact!.id);
         
         if (!conversation) {
           conversation = await storage.createConversation({
             companyId,
             contactId: contact.id,
-            status: "open",
+            status: "aberto",
           });
         }
 
-        // Save Message
         await storage.createMessage({
           conversationId: conversation.id,
           content: text,
-          type: type === "text" ? "text" : "image", // simplified mapping
+          type: type === "text" ? "texto" : "imagem",
           fromMe: false,
           whatsappMessageId: message.id
         });
-
-        // TODO: Trigger Chatbot Logic here
       }
       res.sendStatus(200);
     } catch (err) {
@@ -165,9 +150,8 @@ export async function registerRoutes(
   });
 
 
-  // === API ROUTES ===
+  // === ROTAS DA API ===
   
-  // Middleware to check auth
   const requireAuth = (req: any, res: any, next: any) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     next();
@@ -199,7 +183,7 @@ export async function registerRoutes(
       const user = await storage.createUser({ ...req.body, password: hashedPassword, companyId: req.user.companyId });
       res.status(201).json(user);
     } catch (err) {
-      res.status(400).json({ message: "Error creating user" });
+      res.status(400).json({ message: "Erro ao criar usuário" });
     }
   });
 
@@ -223,7 +207,7 @@ export async function registerRoutes(
 
   app.get(api.conversations.get.path, requireAuth, async (req, res) => {
     const conversation = await storage.getConversation(Number(req.params.id));
-    if (!conversation) return res.status(404).json({ message: "Not found" });
+    if (!conversation) return res.status(404).json({ message: "Não encontrado" });
     res.json(conversation);
   });
 
@@ -257,11 +241,9 @@ export async function registerRoutes(
   app.get(api.dashboard.stats.path, requireAuth, async (req, res) => {
     // @ts-ignore
     const stats = await storage.getDashboardStats(req.user.companyId);
-    // Mock active agents for now
     res.json({ ...stats, activeAgents: 3 });
   });
 
-  // === SEED DATA ===
   await seed();
 
   return httpServer;
@@ -270,81 +252,73 @@ export async function registerRoutes(
 async function seed() {
   const existingUser = await storage.getUserByUsername("admin");
   if (!existingUser) {
-    // Create Company
     const company = await storage.createCompany({
-      name: "Demo Corp",
+      name: "Empresa Demo",
       whatsappPhoneId: "123456",
       whatsappVerifyToken: "my_verify_token"
     });
 
-    // Create Admin
     const adminPassword = await hashPassword("admin");
     await storage.createUser({
       username: "admin",
       password: adminPassword,
-      name: "System Admin",
+      name: "Administrador do Sistema",
       role: "admin",
       companyId: company.id
     });
 
-    // Create Agent
-    const agentPassword = await hashPassword("agent");
+    const agentPassword = await hashPassword("atendente");
     const agent = await storage.createUser({
-      username: "agent",
+      username: "atendente",
       password: agentPassword,
-      name: "Support Agent",
-      role: "agent",
+      name: "Atendente de Suporte",
+      role: "atendente",
       companyId: company.id
     });
 
-    // Create Queue
     await storage.createQueue({
       companyId: company.id,
-      name: "Support",
+      name: "Suporte",
       slaMinutes: 60,
       color: "#3b82f6"
     });
 
-    // Create Contact
     const contact = await storage.createContact({
       companyId: company.id,
       phone: "5511999999999",
-      name: "John Doe",
+      name: "João Silva",
       tags: ["VIP"],
     });
 
-    // Create Conversation
     const conv = await storage.createConversation({
       companyId: company.id,
       contactId: contact.id,
-      status: "open",
+      status: "aberto",
       assignedToId: agent.id
     });
 
-    // Create Messages
     await storage.createMessage({
       conversationId: conv.id,
-      content: "Hello, I need help with my invoice.",
-      type: "text",
+      content: "Olá, preciso de ajuda com minha fatura.",
+      type: "texto",
       fromMe: false
     });
 
     await storage.createMessage({
       conversationId: conv.id,
-      content: "Hi John! Sure, I can help you with that. Can you send me the invoice number?",
-      type: "text",
+      content: "Olá João! Com certeza, posso te ajudar. Pode me enviar o número da fatura?",
+      type: "texto",
       fromMe: true
     });
 
-    // Create Chatbot Flow
     await storage.createChatbotFlow({
       companyId: company.id,
-      name: "Welcome Flow",
+      name: "Fluxo de Boas-vindas",
       active: true,
-      triggerKeyword: "hi",
+      triggerKeyword: "oi",
       nodes: [
-        { id: "1", type: "message", content: "Welcome to Demo Corp! How can we help?", position: { x: 100, y: 100 } },
-        { id: "2", type: "menu", content: "1. Support\n2. Sales", position: { x: 100, y: 200 } }
+        { id: "1", type: "message", content: "Bem-vindo à Empresa Demo! Como podemos ajudar?", position: { x: 100, y: 100 } },
+        { id: "2", type: "menu", content: "1. Suporte\n2. Vendas", position: { x: 100, y: 200 } }
       ],
       edges: [
         { id: "e1-2", source: "1", target: "2" }

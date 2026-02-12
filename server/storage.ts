@@ -7,33 +7,33 @@ import {
 import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
-  // Users & Auth
+  // Usuários & Autenticação
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getUsersByCompany(companyId: number): Promise<User[]>;
 
-  // Companies
+  // Empresas
   getCompany(id: number): Promise<Company | undefined>;
   createCompany(company: InsertCompany): Promise<Company>;
   updateCompany(id: number, data: Partial<InsertCompany>): Promise<Company>;
 
-  // Contacts
+  // Contatos
   getContact(id: number): Promise<Contact | undefined>;
   getContactByPhone(companyId: number, phone: string): Promise<Contact | undefined>;
   createContact(contact: InsertContact): Promise<Contact>;
 
-  // Queues
+  // Filas
   getQueues(companyId: number): Promise<Queue[]>;
   createQueue(queue: InsertQueue): Promise<Queue>;
 
-  // Conversations
+  // Conversas
   getConversations(companyId: number, filters?: { status?: string, assignedToId?: number, queueId?: number }): Promise<(Conversation & { contact: Contact, unreadCount: number })[]>;
   getConversation(id: number): Promise<(Conversation & { contact: Contact, messages: Message[] }) | undefined>;
   createConversation(conversation: Partial<Conversation> & { companyId: number, contactId: number }): Promise<Conversation>;
   updateConversation(id: number, data: Partial<Conversation>): Promise<Conversation>;
   
-  // Messages
+  // Mensagens
   createMessage(message: { conversationId: number, content: string, type: string, fromMe: boolean, whatsappMessageId?: string }): Promise<Message>;
   getMessages(conversationId: number): Promise<Message[]>;
 
@@ -48,7 +48,7 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  // === USERS ===
+  // === USUÁRIOS ===
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
@@ -68,7 +68,7 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(users).where(eq(users.companyId, companyId));
   }
 
-  // === COMPANIES ===
+  // === EMPRESAS ===
   async getCompany(id: number): Promise<Company | undefined> {
     const [company] = await db.select().from(companies).where(eq(companies.id, id));
     return company;
@@ -84,7 +84,7 @@ export class DatabaseStorage implements IStorage {
     return company;
   }
 
-  // === CONTACTS ===
+  // === CONTATOS ===
   async getContact(id: number): Promise<Contact | undefined> {
     const [contact] = await db.select().from(contacts).where(eq(contacts.id, id));
     return contact;
@@ -100,7 +100,7 @@ export class DatabaseStorage implements IStorage {
     return contact;
   }
 
-  // === QUEUES ===
+  // === FILAS ===
   async getQueues(companyId: number): Promise<Queue[]> {
     return db.select().from(queues).where(eq(queues.companyId, companyId));
   }
@@ -110,7 +110,7 @@ export class DatabaseStorage implements IStorage {
     return queue;
   }
 
-  // === CONVERSATIONS ===
+  // === CONVERSAS ===
   async getConversations(companyId: number, filters?: { status?: string, assignedToId?: number, queueId?: number }): Promise<(Conversation & { contact: Contact, unreadCount: number })[]> {
     let query = db.select({
       conversation: conversations,
@@ -163,7 +163,7 @@ export class DatabaseStorage implements IStorage {
   async createConversation(data: Partial<Conversation> & { companyId: number, contactId: number }): Promise<Conversation> {
     const [conv] = await db.insert(conversations).values({
       ...data,
-      status: "open", 
+      status: "aberto", 
       unreadCount: 0
     }).returning();
     return conv;
@@ -174,7 +174,7 @@ export class DatabaseStorage implements IStorage {
     return conv;
   }
 
-  // === MESSAGES ===
+  // === MENSAGENS ===
   async createMessage(data: { conversationId: number, content: string, type: string, fromMe: boolean, whatsappMessageId?: string }): Promise<Message> {
     const [msg] = await db.insert(messages).values({
       ...data,
@@ -182,7 +182,7 @@ export class DatabaseStorage implements IStorage {
       type: data.type
     }).returning();
 
-    // Update conversation last message timestamp
+    // Atualiza timestamp da conversa e contador de não lidas
     await db.update(conversations)
       .set({ 
         lastMessageAt: new Date(),
@@ -218,9 +218,9 @@ export class DatabaseStorage implements IStorage {
 
   // === DASHBOARD ===
   async getDashboardStats(companyId: number): Promise<{ open: number, waiting: number, solved: number }> {
-    const open = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'open')));
-    const waiting = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'waiting')));
-    const solved = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'solved')));
+    const open = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'aberto')));
+    const waiting = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'aguardando')));
+    const solved = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'resolvido')));
     
     return {
       open: Number(open[0]?.count || 0),

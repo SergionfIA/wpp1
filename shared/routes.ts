@@ -6,7 +6,6 @@ import {
   insertQueueSchema,
   insertChatbotFlowSchema,
   insertAppointmentSchema,
-  insertMessageSchema,
   users,
   companies,
   contacts,
@@ -14,11 +13,9 @@ import {
   conversations,
   messages,
   chatbotFlows,
-  appointments,
-  googleIntegrations
 } from './schema';
 
-// Shared error schemas
+// Schemas de erro compartilhados
 export const errorSchemas = {
   validation: z.object({
     message: z.string(),
@@ -36,7 +33,7 @@ export const errorSchemas = {
 };
 
 export const api = {
-  // === AUTH & USER ===
+  // === AUTH & USUÁRIO ===
   auth: {
     login: {
       method: 'POST' as const,
@@ -67,7 +64,7 @@ export const api = {
     },
   },
   
-  // === COMPANY ===
+  // === EMPRESA ===
   company: {
     get: {
       method: 'GET' as const,
@@ -86,7 +83,7 @@ export const api = {
     },
   },
 
-  // === USERS (TEAM) ===
+  // === USUÁRIOS (EQUIPE) ===
   users: {
     list: {
       method: 'GET' as const,
@@ -112,7 +109,7 @@ export const api = {
     },
   },
 
-  // === QUEUES ===
+  // === FILAS ===
   queues: {
     list: {
       method: 'GET' as const,
@@ -131,14 +128,14 @@ export const api = {
     },
   },
 
-  // === CONVERSATIONS ===
+  // === CONVERSAS ===
   conversations: {
     list: {
       method: 'GET' as const,
       path: '/api/conversations' as const,
       input: z.object({
-        status: z.enum(["open", "waiting", "solved"]).optional(),
-        assignedToMe: z.string().optional(), // 'true' or 'false'
+        status: z.enum(["aberto", "aguardando", "resolvido"]).optional(),
+        assignedToMe: z.string().optional(),
         queueId: z.string().optional(),
       }).optional(),
       responses: {
@@ -164,7 +161,7 @@ export const api = {
       method: 'PATCH' as const,
       path: '/api/conversations/:id' as const,
       input: z.object({
-        status: z.enum(["open", "waiting", "solved"]).optional(),
+        status: z.enum(["aberto", "aguardando", "resolvido"]).optional(),
         assignedToId: z.number().nullable().optional(),
         queueId: z.number().nullable().optional(),
       }),
@@ -174,14 +171,14 @@ export const api = {
     },
   },
 
-  // === MESSAGES ===
+  // === MENSAGENS ===
   messages: {
     create: {
       method: 'POST' as const,
       path: '/api/conversations/:conversationId/messages' as const,
       input: z.object({
         content: z.string(),
-        type: z.enum(["text", "image", "document", "template"]).default("text"),
+        type: z.enum(["texto", "imagem", "documento", "template"]).default("texto"),
       }),
       responses: {
         201: z.custom<typeof messages.$inferSelect>(),
@@ -223,7 +220,7 @@ export const api = {
     },
   },
 
-  // === ANALYTICS / DASHBOARD ===
+  // === DASHBOARD ===
   dashboard: {
     stats: {
       method: 'GET' as const,
