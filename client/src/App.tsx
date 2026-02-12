@@ -12,6 +12,7 @@ import Auth from "@/pages/Auth";
 import Dashboard from "@/pages/Dashboard";
 import Inbox from "@/pages/Inbox";
 import Chatbots from "@/pages/Chatbots";
+import ChatbotEditor from "@/pages/ChatbotEditor";
 import Team from "@/pages/Team";
 import Settings from "@/pages/Settings";
 
@@ -48,6 +49,9 @@ function Router() {
       </Route>
       <Route path="/inbox">
         <ProtectedRoute component={Inbox} path="/inbox" />
+      </Route>
+      <Route path="/chatbots/:id/editor">
+        <ProtectedRoute component={ChatbotEditor} path="/chatbots/:id/editor" />
       </Route>
       <Route path="/chatbots">
         <ProtectedRoute component={Chatbots} path="/chatbots" />

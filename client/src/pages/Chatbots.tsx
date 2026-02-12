@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useChatbots, useCreateChatbot } from "@/hooks/use-company";
-import { Plus, Play, MoreHorizontal, Bot, GitGraph, ArrowRight } from "lucide-react";
+import { useLocation } from "wouter";
+import { useChatbots, useCreateChatbot, useUpdateChatbot, useDeleteChatbot } from "@/hooks/use-company";
+import { Plus, Bot, GitGraph, ArrowRight, Trash2 } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -20,13 +21,27 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 
 export default function Chatbots() {
+  const [, navigate] = useLocation();
   const { data: chatbots, isLoading } = useChatbots();
   const { mutate: createChatbot, isPending: isCreating } = useCreateChatbot();
+  const { mutate: updateChatbot } = useUpdateChatbot();
+  const { mutate: deleteChatbot } = useDeleteChatbot();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [keyword, setKeyword] = useState("");
@@ -46,6 +61,14 @@ export default function Chatbots() {
         setKeyword("");
       },
     });
+  };
+
+  const handleToggleActive = (botId: number, currentActive: boolean | null) => {
+    updateChatbot({ id: botId, data: { active: !currentActive } });
+  };
+
+  const handleDelete = (botId: number) => {
+    deleteChatbot(botId);
   };
 
   return (
@@ -106,16 +129,46 @@ export default function Chatbots() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {chatbots?.map((bot) => (
-            <Card key={bot.id} className="group hover:border-primary/50 transition-colors cursor-pointer" data-testid={`card-chatbot-${bot.id}`}>
+            <Card key={bot.id} className="group transition-colors" data-testid={`card-chatbot-${bot.id}`}>
               <CardHeader className="flex flex-row items-start justify-between gap-1 space-y-0 pb-2">
                 <div className="p-2 bg-primary/10 rounded-lg text-primary">
                   <Bot className="w-5 h-5" />
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Switch checked={bot.active || false} />
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
-                    <MoreHorizontal className="w-4 h-4" />
-                  </Button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Switch
+                    checked={bot.active || false}
+                    onCheckedChange={() => handleToggleActive(bot.id, bot.active)}
+                    data-testid={`switch-active-${bot.id}`}
+                  />
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground hover:text-destructive"
+                        data-testid={`button-delete-chatbot-${bot.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Excluir fluxo</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Tem certeza que deseja excluir o fluxo "{bot.name}"? Esta ação não pode ser desfeita.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel data-testid={`button-cancel-delete-${bot.id}`}>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => handleDelete(bot.id)}
+                          data-testid={`button-confirm-delete-${bot.id}`}
+                        >
+                          Excluir
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </CardHeader>
               <CardContent className="pt-4">
@@ -133,7 +186,12 @@ export default function Chatbots() {
                 )}
               </CardContent>
               <CardFooter className="pt-2">
-                <Button variant="outline" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" data-testid={`button-open-editor-${bot.id}`}>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => navigate(`/chatbots/${bot.id}/editor`)}
+                  data-testid={`button-open-editor-${bot.id}`}
+                >
                   Abrir Editor <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </CardFooter>
@@ -141,7 +199,7 @@ export default function Chatbots() {
           ))}
           
           {(!chatbots || chatbots.length === 0) && (
-            <div className="col-span-full flex flex-col items-center justify-center p-12 border-2 border-dashed border-border rounded-xl text-muted-foreground">
+            <div className="col-span-full flex flex-col items-center justify-center p-12 border-2 border-dashed border-border rounded-md text-muted-foreground">
               <Bot className="w-12 h-12 opacity-20 mb-4" />
               <p className="font-medium">Nenhum fluxo criado ainda</p>
               <p className="text-sm">Crie seu primeiro fluxo de chatbot para automatizar respostas.</p>

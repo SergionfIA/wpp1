@@ -55,6 +55,7 @@ export function useUsers() {
 }
 
 type CreateUserInput = z.infer<typeof api.users.create.input>;
+type UpdateUserInput = z.infer<typeof api.users.update.input>;
 
 export function useCreateUser() {
   const queryClient = useQueryClient();
@@ -77,6 +78,53 @@ export function useCreateUser() {
     },
     onError: () => {
       toast({ title: "Erro", description: "Falha ao adicionar usuário", variant: "destructive" });
+    },
+  });
+}
+
+export function useUpdateUser() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: UpdateUserInput }) => {
+      const res = await fetch(buildUrl(api.users.update.path, { id }), {
+        method: api.users.update.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao atualizar usuário");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.users.list.path] });
+      toast({ title: "Sucesso", description: "Usuário atualizado" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao atualizar usuário", variant: "destructive" });
+    },
+  });
+}
+
+export function useDeleteUser() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(buildUrl(api.users.delete.path, { id }), {
+        method: api.users.delete.method,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao excluir usuário");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.users.list.path] });
+      toast({ title: "Sucesso", description: "Usuário removido" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao remover usuário", variant: "destructive" });
     },
   });
 }
@@ -167,24 +215,63 @@ export function useDeleteChatbot() {
   });
 }
 
-export function useDeleteUser() {
+// === RESPOSTAS RÁPIDAS ===
+export function useQuickReplies() {
+  return useQuery({
+    queryKey: [api.quickReplies.list.path],
+    queryFn: async () => {
+      const res = await fetch(api.quickReplies.list.path, { credentials: "include" });
+      if (!res.ok) throw new Error("Falha ao buscar respostas rápidas");
+      return api.quickReplies.list.responses[200].parse(await res.json());
+    },
+  });
+}
+
+type CreateQuickReplyInput = z.infer<typeof api.quickReplies.create.input>;
+
+export function useCreateQuickReply() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (data: CreateQuickReplyInput) => {
+      const res = await fetch(api.quickReplies.create.path, {
+        method: api.quickReplies.create.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao criar resposta rápida");
+      return api.quickReplies.create.responses[201].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.quickReplies.list.path] });
+      toast({ title: "Sucesso", description: "Resposta rápida criada" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao criar resposta rápida", variant: "destructive" });
+    },
+  });
+}
+
+export function useDeleteQuickReply() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
   return useMutation({
     mutationFn: async (id: number) => {
-      const res = await fetch(buildUrl(api.users.delete.path, { id }), {
-        method: api.users.delete.method,
+      const res = await fetch(buildUrl(api.quickReplies.delete.path, { id }), {
+        method: api.quickReplies.delete.method,
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Falha ao excluir usuário");
+      if (!res.ok) throw new Error("Falha ao excluir resposta rápida");
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [api.users.list.path] });
-      toast({ title: "Sucesso", description: "Usuário removido" });
+      queryClient.invalidateQueries({ queryKey: [api.quickReplies.list.path] });
+      toast({ title: "Sucesso", description: "Resposta rápida excluída" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao remover usuário", variant: "destructive" });
+      toast({ title: "Erro", description: "Falha ao excluir resposta rápida", variant: "destructive" });
     },
   });
 }

@@ -269,12 +269,69 @@ export async function registerRoutes(
     }
   });
 
+  app.patch("/api/users/:id", requireAuth, async (req, res) => {
+    try {
+      const updateData: any = { ...req.body };
+      if (updateData.password) {
+        updateData.password = await hashPassword(updateData.password);
+      }
+      const user = await storage.updateUser(Number(req.params.id), updateData);
+      res.json(user);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao atualizar usuário" });
+    }
+  });
+
   app.delete("/api/users/:id", requireAuth, async (req, res) => {
     try {
       await storage.deleteUser(Number(req.params.id));
       res.sendStatus(204);
     } catch (err) {
       res.status(400).json({ message: "Erro ao excluir usuário" });
+    }
+  });
+
+  app.delete("/api/conversations/:id", requireAuth, async (req, res) => {
+    try {
+      await storage.deleteConversation(Number(req.params.id));
+      res.sendStatus(204);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao excluir conversa" });
+    }
+  });
+
+  // === RESPOSTAS RÁPIDAS ===
+  app.get(api.quickReplies.list.path, requireAuth, async (req, res) => {
+    // @ts-ignore
+    const replies = await storage.getQuickReplies(req.user.companyId);
+    res.json(replies);
+  });
+
+  app.post(api.quickReplies.create.path, requireAuth, async (req, res) => {
+    try {
+      // @ts-ignore
+      const reply = await storage.createQuickReply({ ...req.body, companyId: req.user.companyId });
+      res.status(201).json(reply);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao criar resposta rápida" });
+    }
+  });
+
+  app.patch("/api/quick-replies/:id", requireAuth, async (req, res) => {
+    try {
+      const reply = await storage.updateQuickReply(Number(req.params.id), req.body);
+      res.json(reply);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao atualizar resposta rápida" });
+    }
+  });
+
+  app.delete("/api/quick-replies/:id", requireAuth, async (req, res) => {
+    try {
+      await storage.deleteQuickReply(Number(req.params.id));
+      res.sendStatus(204);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao excluir resposta rápida" });
     }
   });
 

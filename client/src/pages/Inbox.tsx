@@ -10,10 +10,11 @@ import {
   Clock, 
   UserPlus,
   ArrowRight,
-  MessageSquare
+  MessageSquare,
+  Trash2
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { useConversations, useConversation, useSendMessage, useUpdateConversation } from "@/hooks/use-inbox";
+import { useConversations, useConversation, useSendMessage, useUpdateConversation, useDeleteConversation } from "@/hooks/use-inbox";
 import { useUsers } from "@/hooks/use-company";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { MessageList } from "@/components/inbox/MessageList";
 import { ChatInput } from "@/components/inbox/ChatInput";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { Conversation, Contact, Message } from "@shared/schema";
 
@@ -49,7 +66,9 @@ export default function Inbox() {
   const { data: activeConversation, isLoading: isLoadingChat } = useConversation(selectedId);
   const { mutate: sendMessage } = useSendMessage(selectedId!);
   const { mutate: updateConversation } = useUpdateConversation(selectedId!);
+  const { mutate: deleteConversation } = useDeleteConversation();
   const { data: teamMembers } = useUsers();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const filteredConversations = conversations?.filter(c => 
     c.contact.name?.toLowerCase().includes(search.toLowerCase()) || 
@@ -184,9 +203,23 @@ export default function Inbox() {
                   <CheckCircle2 className="w-4 h-4" />
                   Resolver
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <MoreVertical className="w-4 h-4" />
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" data-testid="button-conversation-menu">
+                      <MoreVertical className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      className="text-destructive focus:text-destructive"
+                      onClick={() => setShowDeleteDialog(true)}
+                      data-testid="button-delete-conversation"
+                    >
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Excluir conversa
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
 
@@ -293,6 +326,32 @@ export default function Inbox() {
           </div>
         </div>
       )}
+
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir conversa</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir esta conversa? Todas as mensagens serão removidas permanentemente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete-conversation">Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              data-testid="button-confirm-delete-conversation"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (selectedId) {
+                  deleteConversation(selectedId);
+                  setSelectedId(null);
+                }
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

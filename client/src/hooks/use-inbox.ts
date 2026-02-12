@@ -63,6 +63,30 @@ export function useSendMessage(conversationId: number) {
   });
 }
 
+export function useDeleteConversation() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const url = buildUrl('/api/conversations/:id', { id });
+      const res = await fetch(url, {
+        method: 'DELETE',
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao excluir conversa");
+    },
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: [api.conversations.list.path] });
+      queryClient.removeQueries({ queryKey: [api.conversations.get.path, id] });
+      toast({ title: "Sucesso", description: "Conversa excluída" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao excluir conversa", variant: "destructive" });
+    },
+  });
+}
+
 export function useUpdateConversation(id: number) {
   const queryClient = useQueryClient();
   const { toast } = useToast();

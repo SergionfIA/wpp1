@@ -6,6 +6,7 @@ import {
   insertQueueSchema,
   insertChatbotFlowSchema,
   insertAppointmentSchema,
+  insertQuickReplySchema,
   users,
   companies,
   contacts,
@@ -13,6 +14,7 @@ import {
   conversations,
   messages,
   chatbotFlows,
+  quickReplies,
 } from './schema';
 
 // Schemas de erro compartilhados
@@ -100,6 +102,19 @@ export const api = {
         201: z.custom<typeof users.$inferSelect>(),
       },
     },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/users/:id' as const,
+      input: z.object({
+        name: z.string().optional(),
+        role: z.enum(["admin", "supervisor", "atendente", "leitura"]).optional(),
+        password: z.string().optional(),
+        active: z.boolean().optional(),
+      }),
+      responses: {
+        200: z.custom<typeof users.$inferSelect>(),
+      },
+    },
     delete: {
       method: 'DELETE' as const,
       path: '/api/users/:id' as const,
@@ -171,6 +186,17 @@ export const api = {
     },
   },
 
+  // === EXCLUIR CONVERSA ===
+  conversationDelete: {
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/conversations/:id' as const,
+      responses: {
+        204: z.void(),
+      },
+    },
+  },
+
   // === MENSAGENS ===
   messages: {
     create: {
@@ -214,6 +240,40 @@ export const api = {
     delete: {
       method: 'DELETE' as const,
       path: '/api/chatbots/:id' as const,
+      responses: {
+        204: z.void(),
+      },
+    },
+  },
+
+  // === RESPOSTAS RÁPIDAS ===
+  quickReplies: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/quick-replies' as const,
+      responses: {
+        200: z.array(z.custom<typeof quickReplies.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/quick-replies' as const,
+      input: insertQuickReplySchema.omit({ companyId: true }),
+      responses: {
+        201: z.custom<typeof quickReplies.$inferSelect>(),
+      },
+    },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/quick-replies/:id' as const,
+      input: insertQuickReplySchema.omit({ companyId: true }).partial(),
+      responses: {
+        200: z.custom<typeof quickReplies.$inferSelect>(),
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/quick-replies/:id' as const,
       responses: {
         204: z.void(),
       },

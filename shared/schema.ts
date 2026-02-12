@@ -28,6 +28,7 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   name: text("name").notNull(),
   role: userRoleEnum("role").default("atendente").notNull(),
+  active: boolean("active").default(true).notNull(),
   companyId: integer("company_id").references(() => companies.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -112,6 +113,16 @@ export const appointments = pgTable("appointments", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Respostas Rápidas (Tags com mensagens pré-definidas)
+export const quickReplies = pgTable("quick_replies", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").references(() => companies.id).notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  shortcut: text("shortcut"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // === RELAÇÕES ===
 export const companiesRelations = relations(companies, ({ many }) => ({
   users: many(users),
@@ -144,6 +155,7 @@ export const insertQueueSchema = createInsertSchema(queues).omit({ id: true, cre
 export const insertChatbotFlowSchema = createInsertSchema(chatbotFlows).omit({ id: true, createdAt: true });
 export const insertAppointmentSchema = createInsertSchema(appointments).omit({ id: true, createdAt: true });
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true, whatsappMessageId: true });
+export const insertQuickReplySchema = createInsertSchema(quickReplies).omit({ id: true, createdAt: true });
 
 // === TYPES ===
 export type Company = typeof companies.$inferSelect;
@@ -155,6 +167,7 @@ export type Message = typeof messages.$inferSelect;
 export type ChatbotFlow = typeof chatbotFlows.$inferSelect;
 export type Appointment = typeof appointments.$inferSelect;
 export type GoogleIntegration = typeof googleIntegrations.$inferSelect;
+export type QuickReply = typeof quickReplies.$inferSelect;
 
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -163,3 +176,4 @@ export type InsertQueue = z.infer<typeof insertQueueSchema>;
 export type InsertChatbotFlow = z.infer<typeof insertChatbotFlowSchema>;
 export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type InsertQuickReply = z.infer<typeof insertQuickReplySchema>;

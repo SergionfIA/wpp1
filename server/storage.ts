@@ -1,8 +1,8 @@
 import { db } from "./db";
 import { 
-  users, companies, contacts, queues, conversations, messages, chatbotFlows, appointments, googleIntegrations,
-  type User, type Company, type Contact, type Queue, type Conversation, type Message, type ChatbotFlow, type Appointment, type GoogleIntegration,
-  type InsertUser, type InsertCompany, type InsertContact, type InsertQueue, type InsertChatbotFlow, type InsertAppointment
+  users, companies, contacts, queues, conversations, messages, chatbotFlows, appointments, googleIntegrations, quickReplies,
+  type User, type Company, type Contact, type Queue, type Conversation, type Message, type ChatbotFlow, type Appointment, type GoogleIntegration, type QuickReply,
+  type InsertUser, type InsertCompany, type InsertContact, type InsertQueue, type InsertChatbotFlow, type InsertAppointment, type InsertQuickReply
 } from "@shared/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 
@@ -13,6 +13,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getUsersByCompany(companyId: number): Promise<User[]>;
 
+  updateUser(id: number, data: Partial<InsertUser>): Promise<User>;
   deleteUser(id: number): Promise<void>;
 
   // Empresas
@@ -39,11 +40,19 @@ export interface IStorage {
   createMessage(message: { conversationId: number, content: string, type: string, fromMe: boolean, whatsappMessageId?: string }): Promise<Message>;
   getMessages(conversationId: number): Promise<Message[]>;
 
+  deleteConversation(id: number): Promise<void>;
+  
   // Chatbots
   getChatbotFlows(companyId: number): Promise<ChatbotFlow[]>;
   createChatbotFlow(flow: InsertChatbotFlow): Promise<ChatbotFlow>;
   updateChatbotFlow(id: number, data: Partial<InsertChatbotFlow>): Promise<ChatbotFlow>;
   deleteChatbotFlow(id: number): Promise<void>;
+
+  // Respostas Rápidas
+  getQuickReplies(companyId: number): Promise<QuickReply[]>;
+  createQuickReply(reply: InsertQuickReply): Promise<QuickReply>;
+  updateQuickReply(id: number, data: Partial<InsertQuickReply>): Promise<QuickReply>;
+  deleteQuickReply(id: number): Promise<void>;
 
   // Dashboard Stats
   getDashboardStats(companyId: number): Promise<{ open: number, waiting: number, solved: number }>;
@@ -68,6 +77,11 @@ export class DatabaseStorage implements IStorage {
 
   async getUsersByCompany(companyId: number): Promise<User[]> {
     return db.select().from(users).where(eq(users.companyId, companyId));
+  }
+
+  async updateUser(id: number, data: Partial<InsertUser>): Promise<User> {
+    const [user] = await db.update(users).set(data).where(eq(users.id, id)).returning();
+    return user;
   }
 
   async deleteUser(id: number): Promise<void> {
@@ -220,6 +234,31 @@ export class DatabaseStorage implements IStorage {
 
   async deleteChatbotFlow(id: number): Promise<void> {
     await db.delete(chatbotFlows).where(eq(chatbotFlows.id, id));
+  }
+
+  // === EXCLUIR CONVERSA ===
+  async deleteConversation(id: number): Promise<void> {
+    await db.delete(messages).where(eq(messages.conversationId, id));
+    await db.delete(conversations).where(eq(conversations.id, id));
+  }
+
+  // === RESPOSTAS RÁPIDAS ===
+  async getQuickReplies(companyId: number): Promise<QuickReply[]> {
+    return db.select().from(quickReplies).where(eq(quickReplies.companyId, companyId));
+  }
+
+  async createQuickReply(data: InsertQuickReply): Promise<QuickReply> {
+    const [reply] = await db.insert(quickReplies).values(data).returning();
+    return reply;
+  }
+
+  async updateQuickReply(id: number, data: Partial<InsertQuickReply>): Promise<QuickReply> {
+    const [reply] = await db.update(quickReplies).set(data).where(eq(quickReplies.id, id)).returning();
+    return reply;
+  }
+
+  async deleteQuickReply(id: number): Promise<void> {
+    await db.delete(quickReplies).where(eq(quickReplies.id, id));
   }
 
   // === DASHBOARD ===
