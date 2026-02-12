@@ -13,6 +13,8 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getUsersByCompany(companyId: number): Promise<User[]>;
 
+  deleteUser(id: number): Promise<void>;
+
   // Empresas
   getCompany(id: number): Promise<Company | undefined>;
   createCompany(company: InsertCompany): Promise<Company>;
@@ -68,6 +70,10 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(users).where(eq(users.companyId, companyId));
   }
 
+  async deleteUser(id: number): Promise<void> {
+    await db.delete(users).where(eq(users.id, id));
+  }
+
   // === EMPRESAS ===
   async getCompany(id: number): Promise<Company | undefined> {
     const [company] = await db.select().from(companies).where(eq(companies.id, id));
@@ -112,26 +118,26 @@ export class DatabaseStorage implements IStorage {
 
   // === CONVERSAS ===
   async getConversations(companyId: number, filters?: { status?: string, assignedToId?: number, queueId?: number }): Promise<(Conversation & { contact: Contact, unreadCount: number })[]> {
-    let query = db.select({
+    const conditions: any[] = [eq(conversations.companyId, companyId)];
+
+    if (filters?.status) {
+      conditions.push(eq(conversations.status, filters.status as any));
+    }
+    if (filters?.assignedToId) {
+      conditions.push(eq(conversations.assignedToId, filters.assignedToId));
+    }
+    if (filters?.queueId) {
+      conditions.push(eq(conversations.queueId, filters.queueId));
+    }
+
+    const results = await db.select({
       conversation: conversations,
       contact: contacts,
     })
     .from(conversations)
     .innerJoin(contacts, eq(conversations.contactId, contacts.id))
-    .where(eq(conversations.companyId, companyId));
-
-    if (filters?.status) {
-      // @ts-ignore
-      query = query.where(eq(conversations.status, filters.status));
-    }
-    if (filters?.assignedToId) {
-      query = query.where(eq(conversations.assignedToId, filters.assignedToId));
-    }
-    if (filters?.queueId) {
-      query = query.where(eq(conversations.queueId, filters.queueId));
-    }
-
-    const results = await query.orderBy(desc(conversations.lastMessageAt));
+    .where(and(...conditions))
+    .orderBy(desc(conversations.lastMessageAt));
     
     return results.map(r => ({
       ...r.conversation,

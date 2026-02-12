@@ -123,19 +123,23 @@ export async function registerRoutes(
           });
         }
 
-        let conversations = await storage.getConversations(companyId, { status: "aberto" });
-        let conversation = conversations.find(c => c.contactId === contact!.id);
+        const allConversations = await storage.getConversations(companyId, { status: "aberto" });
+        const existingConv = allConversations.find(c => c.contactId === contact!.id);
         
-        if (!conversation) {
-          conversation = await storage.createConversation({
+        let conversationId: number;
+        if (!existingConv) {
+          const newConv = await storage.createConversation({
             companyId,
             contactId: contact.id,
             status: "aberto",
           });
+          conversationId = newConv.id;
+        } else {
+          conversationId = existingConv.id;
         }
 
         await storage.createMessage({
-          conversationId: conversation.id,
+          conversationId,
           content: text,
           type: type === "text" ? "texto" : "imagem",
           fromMe: false,
@@ -233,9 +237,40 @@ export async function registerRoutes(
   });
 
   app.post(api.chatbots.create.path, requireAuth, async (req, res) => {
-    // @ts-ignore
-    const flow = await storage.createChatbotFlow({ ...req.body, companyId: req.user.companyId });
-    res.status(201).json(flow);
+    try {
+      // @ts-ignore
+      const flow = await storage.createChatbotFlow({ ...req.body, companyId: req.user.companyId });
+      res.status(201).json(flow);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao criar fluxo de chatbot" });
+    }
+  });
+
+  app.patch("/api/chatbots/:id", requireAuth, async (req, res) => {
+    try {
+      const flow = await storage.updateChatbotFlow(Number(req.params.id), req.body);
+      res.json(flow);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao atualizar fluxo" });
+    }
+  });
+
+  app.delete("/api/chatbots/:id", requireAuth, async (req, res) => {
+    try {
+      await storage.deleteChatbotFlow(Number(req.params.id));
+      res.sendStatus(204);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao excluir fluxo" });
+    }
+  });
+
+  app.delete("/api/users/:id", requireAuth, async (req, res) => {
+    try {
+      await storage.deleteUser(Number(req.params.id));
+      res.sendStatus(204);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao excluir usuário" });
+    }
   });
 
   app.get(api.dashboard.stats.path, requireAuth, async (req, res) => {
@@ -319,10 +354,10 @@ async function seed() {
       nodes: [
         { id: "1", type: "message", content: "Bem-vindo à Empresa Demo! Como podemos ajudar?", position: { x: 100, y: 100 } },
         { id: "2", type: "menu", content: "1. Suporte\n2. Vendas", position: { x: 100, y: 200 } }
-      ],
+      ] as any,
       edges: [
         { id: "e1-2", source: "1", target: "2" }
-      ]
+      ] as any
     });
   }
 }

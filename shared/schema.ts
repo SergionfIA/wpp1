@@ -155,3 +155,11 @@ export type Message = typeof messages.$inferSelect;
 export type ChatbotFlow = typeof chatbotFlows.$inferSelect;
 export type Appointment = typeof appointments.$inferSelect;
 export type GoogleIntegration = typeof googleIntegrations.$inferSelect;
+
+export type InsertCompany = z.infer<typeof insertCompanySchema>;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertContact = z.infer<typeof insertContactSchema>;
+export type InsertQueue = z.infer<typeof insertQueueSchema>;
+export type InsertChatbotFlow = z.infer<typeof insertChatbotFlowSchema>;
+export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
+export type InsertMessage = z.infer<typeof insertMessageSchema>;

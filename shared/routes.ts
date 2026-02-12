@@ -95,7 +95,7 @@ export const api = {
     create: {
       method: 'POST' as const,
       path: '/api/users' as const,
-      input: insertUserSchema,
+      input: insertUserSchema.omit({ companyId: true }),
       responses: {
         201: z.custom<typeof users.$inferSelect>(),
       },
@@ -198,7 +198,7 @@ export const api = {
     create: {
       method: 'POST' as const,
       path: '/api/chatbots' as const,
-      input: insertChatbotFlowSchema,
+      input: insertChatbotFlowSchema.omit({ companyId: true }),
       responses: {
         201: z.custom<typeof chatbotFlows.$inferSelect>(),
       },
@@ -206,7 +206,7 @@ export const api = {
     update: {
       method: 'PATCH' as const,
       path: '/api/chatbots/:id' as const,
-      input: insertChatbotFlowSchema.partial(),
+      input: insertChatbotFlowSchema.omit({ companyId: true }).partial(),
       responses: {
         200: z.custom<typeof chatbotFlows.$inferSelect>(),
       },

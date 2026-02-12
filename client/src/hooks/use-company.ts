@@ -114,5 +114,77 @@ export function useCreateChatbot() {
       queryClient.invalidateQueries({ queryKey: [api.chatbots.list.path] });
       toast({ title: "Sucesso", description: "Fluxo de chatbot criado" });
     },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao criar fluxo de chatbot", variant: "destructive" });
+    },
+  });
+}
+
+export function useUpdateChatbot() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<CreateChatbotInput> }) => {
+      const res = await fetch(buildUrl(api.chatbots.update.path, { id }), {
+        method: api.chatbots.update.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao atualizar chatbot");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.chatbots.list.path] });
+      toast({ title: "Sucesso", description: "Fluxo de chatbot atualizado" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao atualizar fluxo", variant: "destructive" });
+    },
+  });
+}
+
+export function useDeleteChatbot() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(buildUrl(api.chatbots.delete.path, { id }), {
+        method: api.chatbots.delete.method,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao excluir chatbot");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.chatbots.list.path] });
+      toast({ title: "Sucesso", description: "Fluxo de chatbot excluído" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao excluir fluxo", variant: "destructive" });
+    },
+  });
+}
+
+export function useDeleteUser() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(buildUrl(api.users.delete.path, { id }), {
+        method: api.users.delete.method,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao excluir usuário");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.users.list.path] });
+      toast({ title: "Sucesso", description: "Usuário removido" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao remover usuário", variant: "destructive" });
+    },
   });
 }
