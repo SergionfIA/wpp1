@@ -24,13 +24,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-// Unsplash business technology image
-// https://images.unsplash.com/photo-1556761175-5973dc0f32e7
 const HERO_IMAGE = "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=1600";
 
 const loginSchema = z.object({
-  username: z.string().min(1, "Username is required"),
-  password: z.string().min(1, "Password is required"),
+  username: z.string().min(1, "Usuário é obrigatório"),
+  password: z.string().min(1, "Senha é obrigatória"),
 });
 
 export default function Auth() {
@@ -54,16 +52,15 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
-      {/* Left: Login Form */}
       <div className="flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-md space-y-8">
           <div className="flex flex-col space-y-2 text-center lg:text-left">
             <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl mx-auto lg:mx-0 mb-4 shadow-lg shadow-primary/30">
               W
             </div>
-            <h1 className="text-3xl font-display font-bold tracking-tight">Welcome back</h1>
+            <h1 className="text-3xl font-display font-bold tracking-tight" data-testid="text-login-title">Bem-vindo de volta</h1>
             <p className="text-muted-foreground">
-              Sign in to your WABA Manager dashboard
+              Acesse o painel de gestão WABA Manager
             </p>
           </div>
 
@@ -74,9 +71,10 @@ export default function Auth() {
                 name="username"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Username</FormLabel>
+                    <FormLabel>Usuário</FormLabel>
                     <FormControl>
                       <Input 
+                        data-testid="input-username"
                         placeholder="admin" 
                         {...field} 
                         className="h-11 rounded-xl bg-muted/30 border-border/50 focus:bg-background transition-all"
@@ -91,11 +89,12 @@ export default function Auth() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>Senha</FormLabel>
                     <FormControl>
                       <Input 
+                        data-testid="input-password"
                         type="password" 
-                        placeholder="••••••••" 
+                        placeholder="********" 
                         {...field} 
                         className="h-11 rounded-xl bg-muted/30 border-border/50 focus:bg-background transition-all"
                       />
@@ -106,6 +105,7 @@ export default function Auth() {
               />
               
               <Button 
+                data-testid="button-login"
                 type="submit" 
                 className="w-full h-11 rounded-xl font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all mt-4" 
                 disabled={isLoggingIn}
@@ -113,36 +113,35 @@ export default function Auth() {
                 {isLoggingIn ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Signing in...
+                    Entrando...
                   </>
                 ) : (
-                  "Sign In"
+                  "Entrar"
                 )}
               </Button>
               
               <div className="text-center text-sm text-muted-foreground pt-4">
-                <p>Default login: <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">admin</span> / <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">password</span></p>
+                <p>Login padrão: <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">admin</span> / <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">admin</span></p>
               </div>
             </form>
           </Form>
         </div>
       </div>
 
-      {/* Right: Hero Image */}
       <div className="hidden lg:block relative bg-muted overflow-hidden">
         <div className="absolute inset-0 bg-primary/20 mix-blend-multiply z-10" />
         <img 
           src={HERO_IMAGE} 
-          alt="Office collaboration" 
+          alt="Colaboração no escritório" 
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-20 flex items-end p-12">
           <blockquote className="space-y-2 max-w-lg">
             <p className="text-xl font-medium text-white/90 leading-relaxed">
-              "This platform revolutionized how we handle customer support on WhatsApp. The automation features alone saved us 20 hours a week."
+              "Esta plataforma revolucionou a forma como gerenciamos o suporte ao cliente no WhatsApp. Só os recursos de automação já nos economizaram 20 horas por semana."
             </p>
             <footer className="text-white/70 font-display font-medium">
-              — Sarah Chen, Operations Director
+              — Maria Silva, Diretora de Operações
             </footer>
           </blockquote>
         </div>

@@ -3,13 +3,13 @@ import { api, buildUrl } from "@shared/routes";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 
-// === COMPANY ===
+// === EMPRESA ===
 export function useCompany() {
   return useQuery({
     queryKey: [api.company.get.path],
     queryFn: async () => {
       const res = await fetch(api.company.get.path, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch company");
+      if (!res.ok) throw new Error("Falha ao buscar empresa");
       return api.company.get.responses[200].parse(await res.json());
     },
   });
@@ -29,26 +29,26 @@ export function useUpdateCompany() {
         body: JSON.stringify(data),
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to update company");
+      if (!res.ok) throw new Error("Falha ao atualizar empresa");
       return api.company.update.responses[200].parse(await res.json());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.company.get.path] });
-      toast({ title: "Saved", description: "Company settings updated" });
+      toast({ title: "Salvo", description: "Configurações da empresa atualizadas" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to update settings", variant: "destructive" });
+      toast({ title: "Erro", description: "Falha ao atualizar configurações", variant: "destructive" });
     },
   });
 }
 
-// === USERS ===
+// === USUÁRIOS ===
 export function useUsers() {
   return useQuery({
     queryKey: [api.users.list.path],
     queryFn: async () => {
       const res = await fetch(api.users.list.path, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch users");
+      if (!res.ok) throw new Error("Falha ao buscar usuários");
       return api.users.list.responses[200].parse(await res.json());
     },
   });
@@ -68,15 +68,15 @@ export function useCreateUser() {
         body: JSON.stringify(data),
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to create user");
+      if (!res.ok) throw new Error("Falha ao criar usuário");
       return api.users.create.responses[201].parse(await res.json());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.users.list.path] });
-      toast({ title: "Success", description: "Team member added" });
+      toast({ title: "Sucesso", description: "Membro da equipe adicionado" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to add user", variant: "destructive" });
+      toast({ title: "Erro", description: "Falha ao adicionar usuário", variant: "destructive" });
     },
   });
 }
@@ -87,7 +87,7 @@ export function useChatbots() {
     queryKey: [api.chatbots.list.path],
     queryFn: async () => {
       const res = await fetch(api.chatbots.list.path, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch chatbots");
+      if (!res.ok) throw new Error("Falha ao buscar chatbots");
       return api.chatbots.list.responses[200].parse(await res.json());
     },
   });
@@ -107,12 +107,12 @@ export function useCreateChatbot() {
         body: JSON.stringify(data),
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to create chatbot");
+      if (!res.ok) throw new Error("Falha ao criar chatbot");
       return api.chatbots.create.responses[201].parse(await res.json());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.chatbots.list.path] });
-      toast({ title: "Success", description: "Chatbot flow created" });
+      toast({ title: "Sucesso", description: "Fluxo de chatbot criado" });
     },
   });
 }

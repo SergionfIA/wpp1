@@ -27,16 +27,17 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   return (
     <div className="p-4 border-t border-border bg-card/50 backdrop-blur-sm">
       <div className="flex gap-2 items-end max-w-4xl mx-auto">
-        <Button variant="ghost" size="icon" className="text-muted-foreground h-10 w-10 shrink-0" disabled={disabled}>
+        <Button variant="ghost" size="icon" className="text-muted-foreground h-10 w-10 shrink-0" disabled={disabled} data-testid="button-attachment">
           <Paperclip className="w-5 h-5" />
         </Button>
         
         <div className="flex-1 relative">
           <Textarea
+            data-testid="input-message"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a message..."
+            placeholder="Digite uma mensagem..."
             className="min-h-[2.5rem] max-h-32 resize-none py-2.5 px-4 rounded-xl border-border focus:ring-1 focus:ring-primary focus:border-primary pr-10"
             rows={1}
             disabled={disabled}
@@ -46,12 +47,14 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
             size="icon" 
             className="absolute right-1 bottom-1 h-8 w-8 text-muted-foreground hover:text-foreground"
             disabled={disabled}
+            data-testid="button-emoji"
           >
             <Smile className="w-5 h-5" />
           </Button>
         </div>
 
         <Button 
+          data-testid="button-send-message"
           onClick={handleSend} 
           disabled={!content.trim() || disabled}
           className="h-10 w-10 shrink-0 rounded-xl bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"

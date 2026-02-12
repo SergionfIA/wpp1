@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { 
   Search, 
   Filter, 
@@ -26,17 +27,22 @@ import { ChatInput } from "@/components/inbox/ChatInput";
 import { cn } from "@/lib/utils";
 import { Conversation, Contact, Message } from "@shared/schema";
 
-// Type guard for the joined conversation type
 type ConversationWithDetails = Conversation & {
   contact: Contact;
   lastMessage?: Message;
   unreadCount: number;
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  aberto: "Aberto",
+  aguardando: "Aguardando",
+  resolvido: "Resolvido",
+};
+
 export default function Inbox() {
   const { user } = useAuth();
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [filterStatus, setFilterStatus] = useState<"open" | "waiting" | "solved">("open");
+  const [filterStatus, setFilterStatus] = useState<"aberto" | "aguardando" | "resolvido">("aberto");
   const [search, setSearch] = useState("");
 
   const { data: conversations, isLoading: isLoadingList } = useConversations({ status: filterStatus });
@@ -50,7 +56,7 @@ export default function Inbox() {
     c.contact.phone.includes(search)
   ) || [];
 
-  const handleStatusChange = (status: "open" | "waiting" | "solved") => {
+  const handleStatusChange = (status: "aberto" | "aguardando" | "resolvido") => {
     if (selectedId) {
       updateConversation({ status });
     }
@@ -63,14 +69,14 @@ export default function Inbox() {
   };
 
   return (
-    <div className="flex h-screen bg-background pt-[1px]"> {/* pt to offset border-t if needed */}
-      {/* LEFT: Conversation List */}
+    <div className="flex h-screen bg-background pt-[1px]">
       <div className="w-96 border-r border-border flex flex-col bg-card">
         <div className="p-4 space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search conversations..." 
+              data-testid="input-search-conversations"
+              placeholder="Buscar conversas..." 
               className="pl-9 h-10 rounded-xl bg-muted/50 border-transparent focus:bg-background focus:border-primary"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -79,20 +85,20 @@ export default function Inbox() {
           
           <Tabs value={filterStatus} onValueChange={(v) => setFilterStatus(v as any)} className="w-full">
             <TabsList className="w-full grid grid-cols-3 h-9 bg-muted/50 p-1">
-              <TabsTrigger value="open" className="text-xs font-medium rounded-md">Open</TabsTrigger>
-              <TabsTrigger value="waiting" className="text-xs font-medium rounded-md">Waiting</TabsTrigger>
-              <TabsTrigger value="solved" className="text-xs font-medium rounded-md">Solved</TabsTrigger>
+              <TabsTrigger value="aberto" className="text-xs font-medium rounded-md" data-testid="tab-aberto">Aberto</TabsTrigger>
+              <TabsTrigger value="aguardando" className="text-xs font-medium rounded-md" data-testid="tab-aguardando">Aguardando</TabsTrigger>
+              <TabsTrigger value="resolvido" className="text-xs font-medium rounded-md" data-testid="tab-resolvido">Resolvido</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
 
         <ScrollArea className="flex-1">
           {isLoadingList ? (
-            <div className="p-8 text-center text-muted-foreground text-sm">Loading conversations...</div>
+            <div className="p-8 text-center text-muted-foreground text-sm">Carregando conversas...</div>
           ) : filteredConversations.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground flex flex-col items-center">
               <MessageSquare className="w-10 h-10 mb-2 opacity-20" />
-              <p className="text-sm">No {filterStatus} conversations found.</p>
+              <p className="text-sm">Nenhuma conversa {STATUS_LABELS[filterStatus]?.toLowerCase()} encontrada.</p>
             </div>
           ) : (
             <div className="flex flex-col">
@@ -100,6 +106,7 @@ export default function Inbox() {
                 <button
                   key={conv.id}
                   onClick={() => setSelectedId(conv.id)}
+                  data-testid={`conversation-item-${conv.id}`}
                   className={cn(
                     "flex items-start gap-3 p-4 text-left transition-colors border-l-4",
                     selectedId === conv.id 
@@ -119,12 +126,12 @@ export default function Inbox() {
                       </span>
                       {conv.lastMessageAt && (
                         <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
-                          {format(new Date(conv.lastMessageAt), "MMM d")}
+                          {format(new Date(conv.lastMessageAt), "dd MMM", { locale: ptBR })}
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground truncate line-clamp-1 h-4">
-                      {conv.lastMessage?.content || "No messages yet"}
+                      {conv.lastMessage?.content || "Sem mensagens ainda"}
                     </p>
                   </div>
                   {conv.unreadCount > 0 && (
@@ -139,11 +146,9 @@ export default function Inbox() {
         </ScrollArea>
       </div>
 
-      {/* MIDDLE: Chat Window */}
       <div className="flex-1 flex flex-col min-w-0 bg-muted/10">
         {selectedId ? (
           <>
-            {/* Chat Header */}
             <div className="h-16 border-b border-border bg-card px-6 flex items-center justify-between shadow-sm z-10">
               <div className="flex items-center gap-3">
                 <Avatar className="h-9 w-9 border border-border">
@@ -159,11 +164,10 @@ export default function Inbox() {
                     {activeConversation?.contact.phone}
                     <span className="w-1 h-1 rounded-full bg-border mx-1" />
                     <span className={cn(
-                      "capitalize",
-                      activeConversation?.status === "open" ? "text-green-500" :
-                      activeConversation?.status === "waiting" ? "text-orange-500" : "text-muted-foreground"
+                      activeConversation?.status === "aberto" ? "text-green-500" :
+                      activeConversation?.status === "aguardando" ? "text-orange-500" : "text-muted-foreground"
                     )}>
-                      {activeConversation?.status}
+                      {STATUS_LABELS[activeConversation?.status || ""] || activeConversation?.status}
                     </span>
                   </p>
                 </div>
@@ -173,11 +177,12 @@ export default function Inbox() {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className={cn("h-8 gap-2", activeConversation?.status === "solved" ? "bg-green-50 text-green-700 border-green-200" : "")}
-                  onClick={() => handleStatusChange("solved")}
+                  data-testid="button-resolve"
+                  className={cn("h-8 gap-2", activeConversation?.status === "resolvido" ? "bg-green-50 text-green-700 border-green-200" : "")}
+                  onClick={() => handleStatusChange("resolvido")}
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  Resolve
+                  Resolver
                 </Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8">
                   <MoreVertical className="w-4 h-4" />
@@ -185,7 +190,6 @@ export default function Inbox() {
               </div>
             </div>
 
-            {/* Messages */}
             {isLoadingChat ? (
               <div className="flex-1 flex items-center justify-center">
                 <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -197,23 +201,21 @@ export default function Inbox() {
               />
             )}
 
-            {/* Input */}
-            <ChatInput onSend={sendMessage} disabled={activeConversation?.status === "solved"} />
+            <ChatInput onSend={sendMessage} disabled={activeConversation?.status === "resolvido"} />
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 p-8">
             <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
               <MessageSquare className="w-8 h-8 opacity-50" />
             </div>
-            <h3 className="font-semibold text-lg text-foreground">No conversation selected</h3>
+            <h3 className="font-semibold text-lg text-foreground">Nenhuma conversa selecionada</h3>
             <p className="text-sm max-w-xs text-center mt-2">
-              Choose a conversation from the list to start chatting with your contacts.
+              Escolha uma conversa da lista para começar a atender seus contatos.
             </p>
           </div>
         )}
       </div>
 
-      {/* RIGHT: Contact Details & Actions */}
       {selectedId && activeConversation && (
         <div className="w-80 border-l border-border bg-card flex flex-col overflow-y-auto">
           <div className="p-6 text-center border-b border-border bg-muted/10">
@@ -236,23 +238,25 @@ export default function Inbox() {
 
           <div className="p-6 space-y-6">
             <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">Conversation Status</h4>
+              <h4 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">Status da Conversa</h4>
               <div className="grid grid-cols-2 gap-2">
                 <Button 
-                  variant={activeConversation.status === "open" ? "default" : "outline"} 
+                  variant={activeConversation.status === "aberto" ? "default" : "outline"} 
                   size="sm" 
                   className="w-full justify-start gap-2"
-                  onClick={() => handleStatusChange("open")}
+                  onClick={() => handleStatusChange("aberto")}
+                  data-testid="button-status-aberto"
                 >
-                  <ArrowRight className="w-3 h-3" /> Open
+                  <ArrowRight className="w-3 h-3" /> Aberto
                 </Button>
                 <Button 
-                  variant={activeConversation.status === "waiting" ? "secondary" : "outline"} 
+                  variant={activeConversation.status === "aguardando" ? "secondary" : "outline"} 
                   size="sm" 
                   className="w-full justify-start gap-2"
-                  onClick={() => handleStatusChange("waiting")}
+                  onClick={() => handleStatusChange("aguardando")}
+                  data-testid="button-status-aguardando"
                 >
-                  <Clock className="w-3 h-3" /> Waiting
+                  <Clock className="w-3 h-3" /> Aguardando
                 </Button>
               </div>
             </div>
@@ -260,13 +264,14 @@ export default function Inbox() {
             <Separator />
 
             <div className="space-y-3">
-               <h4 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">Assigned Agent</h4>
+               <h4 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">Atendente Responsável</h4>
                <select 
                  className="w-full text-sm rounded-md border border-input bg-background px-3 py-2"
                  value={activeConversation.assignedToId || ""}
                  onChange={(e) => handleAssign(Number(e.target.value))}
+                 data-testid="select-assigned-agent"
                >
-                 <option value="">Unassigned</option>
+                 <option value="">Não atribuído</option>
                  {teamMembers?.map(member => (
                    <option key={member.id} value={member.id}>{member.name}</option>
                  ))}
@@ -282,7 +287,7 @@ export default function Inbox() {
                   <Badge key={tag} variant="secondary" className="font-normal border border-border">
                     {tag}
                   </Badge>
-                )) || <p className="text-xs text-muted-foreground italic">No tags</p>}
+                )) || <p className="text-xs text-muted-foreground italic">Sem tags</p>}
               </div>
             </div>
           </div>

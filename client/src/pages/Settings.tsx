@@ -44,41 +44,41 @@ export default function Settings() {
     updateCompany(data);
   };
 
-  if (isLoading) return <div className="p-8">Loading settings...</div>;
+  if (isLoading) return <div className="p-8">Carregando configurações...</div>;
 
   return (
     <div className="p-8 max-w-4xl mx-auto space-y-8">
       <div>
-        <h1 className="text-3xl font-display font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage company profile and integrations.</p>
+        <h1 className="text-3xl font-display font-bold tracking-tight" data-testid="text-settings-title">Configurações</h1>
+        <p className="text-muted-foreground mt-1">Gerencie o perfil da empresa e integrações.</p>
       </div>
 
       <Tabs defaultValue="general" className="w-full">
         <TabsList className="mb-6">
-          <TabsTrigger value="general">General</TabsTrigger>
-          <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
-          <TabsTrigger value="integrations">Integrations</TabsTrigger>
+          <TabsTrigger value="general" data-testid="tab-general">Geral</TabsTrigger>
+          <TabsTrigger value="whatsapp" data-testid="tab-whatsapp">WhatsApp</TabsTrigger>
+          <TabsTrigger value="integrations" data-testid="tab-integrations">Integrações</TabsTrigger>
         </TabsList>
 
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <TabsContent value="general">
             <Card>
               <CardHeader>
-                <CardTitle>Company Profile</CardTitle>
+                <CardTitle>Perfil da Empresa</CardTitle>
                 <CardDescription>
-                  Your business details visible to team members.
+                  Dados da sua empresa visíveis para os membros da equipe.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Company Name</Label>
-                  <Input id="name" {...form.register("name")} />
+                  <Label htmlFor="name">Nome da Empresa</Label>
+                  <Input id="name" {...form.register("name")} data-testid="input-company-name" />
                 </div>
               </CardContent>
               <CardFooter className="border-t pt-6 bg-muted/20">
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit" disabled={isPending} data-testid="button-save-general">
                   {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save Changes
+                  Salvar Alterações
                 </Button>
               </CardFooter>
             </Card>
@@ -89,52 +89,53 @@ export default function Settings() {
               <CardHeader>
                 <CardTitle>WhatsApp Business API</CardTitle>
                 <CardDescription>
-                  Configure your Meta Developer application credentials.
+                  Configure as credenciais da sua aplicação Meta Developer.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="phoneId">Phone Number ID</Label>
-                    <Input id="phoneId" {...form.register("whatsappPhoneId")} className="font-mono text-sm" />
+                    <Input id="phoneId" {...form.register("whatsappPhoneId")} className="font-mono text-sm" data-testid="input-phone-id" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="wabaId">WhatsApp Business Account ID</Label>
-                    <Input id="wabaId" {...form.register("whatsappWabaId")} className="font-mono text-sm" />
+                    <Input id="wabaId" {...form.register("whatsappWabaId")} className="font-mono text-sm" data-testid="input-waba-id" />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="token">Permanent Access Token</Label>
+                  <Label htmlFor="token">Token de Acesso Permanente</Label>
                   <Input 
                     id="token" 
                     type="password" 
                     {...form.register("whatsappToken")} 
                     className="font-mono text-sm" 
+                    data-testid="input-whatsapp-token"
                   />
                   <p className="text-[10px] text-muted-foreground">
-                    Token is stored securely and never shown in plain text.
+                    O token é armazenado de forma segura e nunca exibido em texto simples.
                   </p>
                 </div>
                 
-                <div className="rounded-lg bg-blue-50 border border-blue-100 p-4 mt-4">
+                <div className="rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900 p-4 mt-4">
                   <div className="flex gap-2">
-                    <MessageSquare className="w-5 h-5 text-blue-600" />
+                    <MessageSquare className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     <div>
-                      <h4 className="font-medium text-blue-900 text-sm">Webhook URL</h4>
-                      <p className="text-xs text-blue-700 mt-1">
-                        Use this URL in your Meta App Dashboard:
+                      <h4 className="font-medium text-blue-900 dark:text-blue-300 text-sm">URL do Webhook</h4>
+                      <p className="text-xs text-blue-700 dark:text-blue-400 mt-1">
+                        Use esta URL no painel do Meta App Developer:
                       </p>
-                      <code className="text-xs bg-white px-2 py-1 rounded border border-blue-200 mt-2 block w-fit">
-                        https://your-domain.com/api/webhooks/whatsapp
+                      <code className="text-xs bg-white dark:bg-blue-950 px-2 py-1 rounded border border-blue-200 dark:border-blue-800 mt-2 block w-fit">
+                        {window.location.origin}/api/webhook/meta
                       </code>
                     </div>
                   </div>
                 </div>
               </CardContent>
               <CardFooter className="border-t pt-6 bg-muted/20">
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit" disabled={isPending} data-testid="button-save-whatsapp">
                   {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save Configuration
+                  Salvar Configuração
                 </Button>
               </CardFooter>
             </Card>
@@ -143,42 +144,42 @@ export default function Settings() {
           <TabsContent value="integrations">
             <Card>
               <CardHeader>
-                <CardTitle>External Integrations</CardTitle>
+                <CardTitle>Integrações Externas</CardTitle>
                 <CardDescription>
-                  Connect third-party services to enhance your workflow.
+                  Conecte serviços de terceiros para melhorar seu fluxo de trabalho.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-red-100 rounded-lg">
-                      <Calendar className="w-6 h-6 text-red-600" />
+                    <div className="p-3 bg-red-100 dark:bg-red-950/30 rounded-lg">
+                      <Calendar className="w-6 h-6 text-red-600 dark:text-red-400" />
                     </div>
                     <div>
-                      <h4 className="font-medium">Google Calendar</h4>
+                      <h4 className="font-medium">Google Agenda</h4>
                       <p className="text-sm text-muted-foreground">
-                        Sync appointments and check availability.
+                        Sincronize agendamentos e verifique disponibilidade.
                       </p>
                     </div>
                   </div>
-                  <Button variant="outline">Connect</Button>
+                  <Button variant="outline" data-testid="button-connect-google">Conectar</Button>
                 </div>
                 
                 <Separator />
                 
                 <div className="flex items-center justify-between opacity-50">
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-blue-100 rounded-lg">
-                      <div className="w-6 h-6 text-blue-600 font-bold text-center">S</div>
+                    <div className="p-3 bg-blue-100 dark:bg-blue-950/30 rounded-lg">
+                      <div className="w-6 h-6 text-blue-600 dark:text-blue-400 font-bold text-center">S</div>
                     </div>
                     <div>
-                      <h4 className="font-medium">Salesforce (Coming Soon)</h4>
+                      <h4 className="font-medium">Salesforce (Em Breve)</h4>
                       <p className="text-sm text-muted-foreground">
-                        Sync contacts and leads automatically.
+                        Sincronize contatos e leads automaticamente.
                       </p>
                     </div>
                   </div>
-                  <Button variant="outline" disabled>Connect</Button>
+                  <Button variant="outline" disabled>Conectar</Button>
                 </div>
               </CardContent>
             </Card>

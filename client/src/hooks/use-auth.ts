@@ -14,11 +14,11 @@ export function useAuth() {
     queryFn: async () => {
       const res = await fetch(api.auth.me.path, { credentials: "include" });
       if (res.status === 401) return null;
-      if (!res.ok) throw new Error("Failed to fetch user");
+      if (!res.ok) throw new Error("Falha ao buscar usuário");
       return api.auth.me.responses[200].parse(await res.json());
     },
     retry: false,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000,
   });
 
   const loginMutation = useMutation({
@@ -30,18 +30,18 @@ export function useAuth() {
         credentials: "include",
       });
       if (!res.ok) {
-        if (res.status === 401) throw new Error("Invalid credentials");
-        throw new Error("Login failed");
+        if (res.status === 401) throw new Error("Credenciais inválidas");
+        throw new Error("Falha no login");
       }
       return api.auth.login.responses[200].parse(await res.json());
     },
     onSuccess: (user) => {
       queryClient.setQueryData([api.auth.me.path], user);
-      toast({ title: "Welcome back!", description: `Logged in as ${user.name}` });
+      toast({ title: "Bem-vindo de volta!", description: `Logado como ${user.name}` });
     },
     onError: (error) => {
       toast({ 
-        title: "Login Failed", 
+        title: "Falha no Login", 
         description: error.message, 
         variant: "destructive" 
       });
@@ -54,7 +54,7 @@ export function useAuth() {
     },
     onSuccess: () => {
       queryClient.setQueryData([api.auth.me.path], null);
-      queryClient.clear(); // Clear all data on logout
+      queryClient.clear();
     },
   });
 

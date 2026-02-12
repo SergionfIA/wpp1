@@ -32,6 +32,13 @@ import {
 } from "@/components/ui/select";
 import { z } from "zod";
 
+const ROLE_LABELS: Record<string, string> = {
+  admin: "Administrador",
+  supervisor: "Supervisor",
+  atendente: "Atendente",
+  leitura: "Apenas Leitura",
+};
+
 export default function Team() {
   const { data: users, isLoading } = useUsers();
   const { mutate: createUser } = useCreateUser();
@@ -40,76 +47,80 @@ export default function Team() {
     name: "",
     username: "",
     password: "",
-    role: "agent" as "admin" | "agent" | "supervisor"
+    role: "atendente" as "admin" | "atendente" | "supervisor" | "leitura"
   });
 
   const handleCreate = () => {
     createUser(formData);
     setIsOpen(false);
-    setFormData({ name: "", username: "", password: "", role: "agent" });
+    setFormData({ name: "", username: "", password: "", role: "atendente" });
   };
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">Team Management</h1>
-          <p className="text-muted-foreground mt-1">Manage users, roles, and access permissions.</p>
+          <h1 className="text-3xl font-display font-bold tracking-tight" data-testid="text-team-title">Gestão de Equipe</h1>
+          <p className="text-muted-foreground mt-1">Gerencie usuários, funções e permissões de acesso.</p>
         </div>
         
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
-            <Button className="shadow-lg shadow-primary/25">
+            <Button className="shadow-lg shadow-primary/25" data-testid="button-add-user">
               <UserPlus className="w-4 h-4 mr-2" />
-              Add User
+              Adicionar Usuário
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add Team Member</DialogTitle>
+              <DialogTitle>Adicionar Membro da Equipe</DialogTitle>
               <DialogDescription>
-                Create a new user account for your team.
+                Crie uma nova conta de usuário para sua equipe.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="name">Nome Completo</Label>
                 <Input 
                   id="name" 
+                  data-testid="input-user-name"
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="username">Username</Label>
+                  <Label htmlFor="username">Usuário</Label>
                   <Input 
                     id="username" 
+                    data-testid="input-user-username"
                     value={formData.username}
                     onChange={(e) => setFormData({...formData, username: e.target.value})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="role">Role</Label>
+                  <Label htmlFor="role">Função</Label>
                   <Select 
                     value={formData.role} 
                     onValueChange={(v: any) => setFormData({...formData, role: v})}
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select role" />
+                    <SelectTrigger data-testid="select-user-role">
+                      <SelectValue placeholder="Selecionar função" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="agent">Agent</SelectItem>
+                      <SelectItem value="atendente">Atendente</SelectItem>
                       <SelectItem value="supervisor">Supervisor</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="admin">Administrador</SelectItem>
+                      <SelectItem value="leitura">Apenas Leitura</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Senha</Label>
                 <Input 
                   id="password" 
+                  data-testid="input-user-password"
                   type="password"
                   value={formData.password}
                   onChange={(e) => setFormData({...formData, password: e.target.value})}
@@ -117,7 +128,7 @@ export default function Team() {
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={handleCreate}>Create Account</Button>
+              <Button onClick={handleCreate} data-testid="button-create-user">Criar Conta</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -127,27 +138,27 @@ export default function Team() {
         <div className="p-4 border-b border-border">
           <div className="relative max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search users..." className="pl-9" />
+            <Input placeholder="Buscar usuários..." className="pl-9" data-testid="input-search-users" />
           </div>
         </div>
 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>User</TableHead>
-              <TableHead>Role</TableHead>
+              <TableHead>Usuário</TableHead>
+              <TableHead>Função</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-8">Loading users...</TableCell>
+                <TableCell colSpan={4} className="text-center py-8">Carregando usuários...</TableCell>
               </TableRow>
             ) : (
               users?.map((user) => (
-                <TableRow key={user.id}>
+                <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8">
@@ -160,19 +171,19 @@ export default function Team() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="capitalize font-normal gap-1 pl-2">
+                    <Badge variant="outline" className="font-normal gap-1 pl-2">
                       <Shield className="w-3 h-3 text-muted-foreground" />
-                      {user.role}
+                      {ROLE_LABELS[user.role] || user.role}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-green-500" />
-                      <span className="text-sm text-muted-foreground">Active</span>
+                      <span className="text-sm text-muted-foreground">Ativo</span>
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">Edit</Button>
+                    <Button variant="ghost" size="sm" data-testid={`button-edit-user-${user.id}`}>Editar</Button>
                   </TableCell>
                 </TableRow>
               ))

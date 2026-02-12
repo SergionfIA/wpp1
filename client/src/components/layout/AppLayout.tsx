@@ -24,17 +24,24 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
+const ROLE_LABELS: Record<string, string> = {
+  admin: "Administrador",
+  supervisor: "Supervisor",
+  atendente: "Atendente",
+  leitura: "Apenas Leitura",
+};
+
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { user, logout } = useAuth();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const navigation = [
-    { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-    { name: 'Inbox', href: '/inbox', icon: MessageSquare },
+    { name: 'Painel', href: '/', icon: LayoutDashboard },
+    { name: 'Atendimento', href: '/inbox', icon: MessageSquare },
     { name: 'Chatbots', href: '/chatbots', icon: Bot },
-    { name: 'Team', href: '/team', icon: Users },
-    { name: 'Settings', href: '/settings', icon: Settings },
+    { name: 'Equipe', href: '/team', icon: Users },
+    { name: 'Configurações', href: '/settings', icon: Settings },
   ];
 
   const NavContent = () => (
@@ -52,6 +59,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           return (
             <Link key={item.name} href={item.href}>
               <div
+                data-testid={`nav-${item.href.replace('/', '') || 'home'}`}
                 className={`
                   flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer
                   ${isActive 
@@ -77,9 +85,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">{user?.name}</p>
-            <p className="text-xs text-muted-foreground truncate capitalize">{user?.role}</p>
+            <p className="text-xs text-muted-foreground truncate">{ROLE_LABELS[user?.role || ""] || user?.role}</p>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => logout()}>
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => logout()} data-testid="button-logout">
             <LogOut className="w-4 h-4" />
           </Button>
         </div>
@@ -89,14 +97,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Desktop Sidebar */}
       <div className="hidden lg:flex w-64 flex-col border-r border-border bg-card fixed h-full z-10">
         <NavContent />
       </div>
 
-      {/* Main Content */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        {/* Mobile Header */}
         <header className="lg:hidden h-16 border-b border-border bg-card flex items-center px-4 justify-between sticky top-0 z-20">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold">W</div>
@@ -105,7 +110,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           
           <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
@@ -115,7 +120,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </Sheet>
         </header>
 
-        {/* Page Content */}
         <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
           {children}
         </main>

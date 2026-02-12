@@ -8,7 +8,6 @@ type CreateMessageInput = z.infer<typeof api.messages.create.input>;
 type UpdateConversationInput = z.infer<typeof api.conversations.update.input>;
 
 export function useConversations(params?: ListConversationsParams) {
-  // Convert params to URL search string
   const queryString = params ? '?' + new URLSearchParams(params as Record<string, string>).toString() : '';
   const queryKey = [api.conversations.list.path, JSON.stringify(params)];
 
@@ -16,10 +15,10 @@ export function useConversations(params?: ListConversationsParams) {
     queryKey,
     queryFn: async () => {
       const res = await fetch(api.conversations.list.path + queryString, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch conversations");
+      if (!res.ok) throw new Error("Falha ao buscar conversas");
       return api.conversations.list.responses[200].parse(await res.json());
     },
-    refetchInterval: 5000, // Poll every 5s for new messages (MVP approach)
+    refetchInterval: 5000,
   });
 }
 
@@ -30,11 +29,11 @@ export function useConversation(id: number | null) {
       if (!id) return null;
       const url = buildUrl(api.conversations.get.path, { id });
       const res = await fetch(url, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch conversation");
+      if (!res.ok) throw new Error("Falha ao buscar conversa");
       return api.conversations.get.responses[200].parse(await res.json());
     },
     enabled: !!id,
-    refetchInterval: 3000, // Faster poll for active chat
+    refetchInterval: 3000,
   });
 }
 
@@ -43,15 +42,15 @@ export function useSendMessage(conversationId: number) {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (data: CreateMessageInput) => {
+    mutationFn: async (content: string) => {
       const url = buildUrl(api.messages.create.path, { conversationId });
       const res = await fetch(url, {
         method: api.messages.create.method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ content, type: "texto" }),
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to send message");
+      if (!res.ok) throw new Error("Falha ao enviar mensagem");
       return api.messages.create.responses[201].parse(await res.json());
     },
     onSuccess: () => {
@@ -59,7 +58,7 @@ export function useSendMessage(conversationId: number) {
       queryClient.invalidateQueries({ queryKey: [api.conversations.list.path] });
     },
     onError: () => {
-      toast({ title: "Error", description: "Could not send message", variant: "destructive" });
+      toast({ title: "Erro", description: "Não foi possível enviar a mensagem", variant: "destructive" });
     },
   });
 }
@@ -77,16 +76,16 @@ export function useUpdateConversation(id: number) {
         body: JSON.stringify(data),
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to update conversation");
+      if (!res.ok) throw new Error("Falha ao atualizar conversa");
       return api.conversations.update.responses[200].parse(await res.json());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.conversations.get.path, id] });
       queryClient.invalidateQueries({ queryKey: [api.conversations.list.path] });
-      toast({ title: "Updated", description: "Conversation updated successfully" });
+      toast({ title: "Atualizado", description: "Conversa atualizada com sucesso" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Update failed", variant: "destructive" });
+      toast({ title: "Erro", description: "Falha na atualização", variant: "destructive" });
     },
   });
 }
