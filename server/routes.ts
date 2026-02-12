@@ -30,6 +30,7 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   // === CONFIGURAÇÃO DE SESSÃO ===
+  app.set("trust proxy", 1);
   const SessionStore = MemoryStore(session);
   app.use(
     session({
@@ -39,7 +40,11 @@ export async function registerRoutes(
       store: new SessionStore({
         checkPeriod: 86400000,
       }),
-      cookie: { secure: app.get("env") === "production" },
+      cookie: {
+        secure: app.get("env") === "production",
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000,
+      },
     })
   );
 

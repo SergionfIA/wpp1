@@ -26,22 +26,26 @@ import { Badge } from "@/components/ui/badge";
 
 export default function Chatbots() {
   const { data: chatbots, isLoading } = useChatbots();
-  const { mutate: createChatbot } = useCreateChatbot();
+  const { mutate: createChatbot, isPending: isCreating } = useCreateChatbot();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [keyword, setKeyword] = useState("");
 
   const handleCreate = () => {
+    if (!name) return;
     createChatbot({ 
       name, 
       triggerKeyword: keyword, 
       active: false,
       nodes: [],
       edges: []
+    }, {
+      onSuccess: () => {
+        setIsOpen(false);
+        setName("");
+        setKeyword("");
+      },
     });
-    setIsOpen(false);
-    setName("");
-    setKeyword("");
   };
 
   return (
@@ -89,7 +93,9 @@ export default function Chatbots() {
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={handleCreate} data-testid="button-create-flow">Criar Fluxo</Button>
+              <Button onClick={handleCreate} disabled={isCreating} data-testid="button-create-flow">
+                {isCreating ? "Criando..." : "Criar Fluxo"}
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

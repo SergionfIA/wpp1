@@ -12,36 +12,47 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Save, MessageSquare, Calendar } from "lucide-react";
+import { Loader2, MessageSquare, Calendar } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
 
 export default function Settings() {
   const { data: company, isLoading } = useCompany();
   const { mutate: updateCompany, isPending } = useUpdateCompany();
-  
-  const form = useForm({
+
+  const generalForm = useForm({
+    defaultValues: { name: "" },
+  });
+
+  const whatsappForm = useForm({
     defaultValues: {
-      name: "",
       whatsappPhoneId: "",
       whatsappWabaId: "",
       whatsappToken: "",
-    }
+    },
   });
 
   useEffect(() => {
     if (company) {
-      form.reset({
-        name: company.name,
+      generalForm.reset({ name: company.name });
+      whatsappForm.reset({
         whatsappPhoneId: company.whatsappPhoneId || "",
         whatsappWabaId: company.whatsappWabaId || "",
         whatsappToken: company.whatsappToken || "",
       });
     }
-  }, [company, form]);
+  }, [company]);
 
-  const onSubmit = (data: any) => {
-    updateCompany(data);
+  const saveGeneral = (data: any) => {
+    updateCompany({ name: data.name });
+  };
+
+  const saveWhatsapp = (data: any) => {
+    updateCompany({
+      whatsappPhoneId: data.whatsappPhoneId,
+      whatsappWabaId: data.whatsappWabaId,
+      whatsappToken: data.whatsappToken,
+    });
   };
 
   if (isLoading) return <div className="p-8">Carregando configurações...</div>;
@@ -60,8 +71,8 @@ export default function Settings() {
           <TabsTrigger value="integrations" data-testid="tab-integrations">Integrações</TabsTrigger>
         </TabsList>
 
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <TabsContent value="general">
+        <TabsContent value="general">
+          <form onSubmit={generalForm.handleSubmit(saveGeneral)}>
             <Card>
               <CardHeader>
                 <CardTitle>Perfil da Empresa</CardTitle>
@@ -72,7 +83,7 @@ export default function Settings() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Nome da Empresa</Label>
-                  <Input id="name" {...form.register("name")} data-testid="input-company-name" />
+                  <Input id="name" {...generalForm.register("name")} data-testid="input-company-name" />
                 </div>
               </CardContent>
               <CardFooter className="border-t pt-6 bg-muted/20">
@@ -82,9 +93,11 @@ export default function Settings() {
                 </Button>
               </CardFooter>
             </Card>
-          </TabsContent>
+          </form>
+        </TabsContent>
 
-          <TabsContent value="whatsapp">
+        <TabsContent value="whatsapp">
+          <form onSubmit={whatsappForm.handleSubmit(saveWhatsapp)}>
             <Card>
               <CardHeader>
                 <CardTitle>WhatsApp Business API</CardTitle>
@@ -96,11 +109,11 @@ export default function Settings() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="phoneId">Phone Number ID</Label>
-                    <Input id="phoneId" {...form.register("whatsappPhoneId")} className="font-mono text-sm" data-testid="input-phone-id" />
+                    <Input id="phoneId" {...whatsappForm.register("whatsappPhoneId")} className="font-mono text-sm" data-testid="input-phone-id" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="wabaId">WhatsApp Business Account ID</Label>
-                    <Input id="wabaId" {...form.register("whatsappWabaId")} className="font-mono text-sm" data-testid="input-waba-id" />
+                    <Input id="wabaId" {...whatsappForm.register("whatsappWabaId")} className="font-mono text-sm" data-testid="input-waba-id" />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -108,7 +121,7 @@ export default function Settings() {
                   <Input 
                     id="token" 
                     type="password" 
-                    {...form.register("whatsappToken")} 
+                    {...whatsappForm.register("whatsappToken")} 
                     className="font-mono text-sm" 
                     data-testid="input-whatsapp-token"
                   />
@@ -116,7 +129,7 @@ export default function Settings() {
                     O token é armazenado de forma segura e nunca exibido em texto simples.
                   </p>
                 </div>
-                
+
                 <div className="rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900 p-4 mt-4">
                   <div className="flex gap-2">
                     <MessageSquare className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -139,52 +152,52 @@ export default function Settings() {
                 </Button>
               </CardFooter>
             </Card>
-          </TabsContent>
+          </form>
+        </TabsContent>
 
-          <TabsContent value="integrations">
-            <Card>
-              <CardHeader>
-                <CardTitle>Integrações Externas</CardTitle>
-                <CardDescription>
-                  Conecte serviços de terceiros para melhorar seu fluxo de trabalho.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-red-100 dark:bg-red-950/30 rounded-lg">
-                      <Calendar className="w-6 h-6 text-red-600 dark:text-red-400" />
-                    </div>
-                    <div>
-                      <h4 className="font-medium">Google Agenda</h4>
-                      <p className="text-sm text-muted-foreground">
-                        Sincronize agendamentos e verifique disponibilidade.
-                      </p>
-                    </div>
+        <TabsContent value="integrations">
+          <Card>
+            <CardHeader>
+              <CardTitle>Integrações Externas</CardTitle>
+              <CardDescription>
+                Conecte serviços de terceiros para melhorar seu fluxo de trabalho.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-red-100 dark:bg-red-950/30 rounded-lg">
+                    <Calendar className="w-6 h-6 text-red-600 dark:text-red-400" />
                   </div>
-                  <Button variant="outline" data-testid="button-connect-google">Conectar</Button>
-                </div>
-                
-                <Separator />
-                
-                <div className="flex items-center justify-between opacity-50">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-blue-100 dark:bg-blue-950/30 rounded-lg">
-                      <div className="w-6 h-6 text-blue-600 dark:text-blue-400 font-bold text-center">S</div>
-                    </div>
-                    <div>
-                      <h4 className="font-medium">Salesforce (Em Breve)</h4>
-                      <p className="text-sm text-muted-foreground">
-                        Sincronize contatos e leads automaticamente.
-                      </p>
-                    </div>
+                  <div>
+                    <h4 className="font-medium">Google Agenda</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Sincronize agendamentos e verifique disponibilidade.
+                    </p>
                   </div>
-                  <Button variant="outline" disabled>Conectar</Button>
                 </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </form>
+                <Button variant="outline" data-testid="button-connect-google">Conectar</Button>
+              </div>
+
+              <Separator />
+
+              <div className="flex items-center justify-between opacity-50">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-blue-100 dark:bg-blue-950/30 rounded-lg">
+                    <div className="w-6 h-6 text-blue-600 dark:text-blue-400 font-bold text-center">S</div>
+                  </div>
+                  <div>
+                    <h4 className="font-medium">Salesforce (Em Breve)</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Sincronize contatos e leads automaticamente.
+                    </p>
+                  </div>
+                </div>
+                <Button variant="outline" disabled>Conectar</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
       </Tabs>
     </div>
   );

@@ -41,7 +41,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 export default function Team() {
   const { data: users, isLoading } = useUsers();
-  const { mutate: createUser } = useCreateUser();
+  const { mutate: createUser, isPending: isCreating } = useCreateUser();
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -51,9 +51,13 @@ export default function Team() {
   });
 
   const handleCreate = () => {
-    createUser(formData);
-    setIsOpen(false);
-    setFormData({ name: "", username: "", password: "", role: "atendente" });
+    if (!formData.name || !formData.username || !formData.password) return;
+    createUser(formData, {
+      onSuccess: () => {
+        setIsOpen(false);
+        setFormData({ name: "", username: "", password: "", role: "atendente" });
+      },
+    });
   };
 
   return (
@@ -128,7 +132,9 @@ export default function Team() {
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={handleCreate} data-testid="button-create-user">Criar Conta</Button>
+              <Button onClick={handleCreate} disabled={isCreating} data-testid="button-create-user">
+                {isCreating ? "Criando..." : "Criar Conta"}
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
