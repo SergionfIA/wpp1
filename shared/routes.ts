@@ -1,0 +1,253 @@
+import { z } from 'zod';
+import { 
+  insertUserSchema, 
+  insertCompanySchema,
+  insertContactSchema,
+  insertQueueSchema,
+  insertChatbotFlowSchema,
+  insertAppointmentSchema,
+  insertMessageSchema,
+  users,
+  companies,
+  contacts,
+  queues,
+  conversations,
+  messages,
+  chatbotFlows,
+  appointments,
+  googleIntegrations
+} from './schema';
+
+// Shared error schemas
+export const errorSchemas = {
+  validation: z.object({
+    message: z.string(),
+    field: z.string().optional(),
+  }),
+  notFound: z.object({
+    message: z.string(),
+  }),
+  internal: z.object({
+    message: z.string(),
+  }),
+  unauthorized: z.object({
+    message: z.string(),
+  }),
+};
+
+export const api = {
+  // === AUTH & USER ===
+  auth: {
+    login: {
+      method: 'POST' as const,
+      path: '/api/login' as const,
+      input: z.object({
+        username: z.string(),
+        password: z.string(),
+      }),
+      responses: {
+        200: z.custom<typeof users.$inferSelect>(),
+        401: errorSchemas.unauthorized,
+      },
+    },
+    logout: {
+      method: 'POST' as const,
+      path: '/api/logout' as const,
+      responses: {
+        200: z.void(),
+      },
+    },
+    me: {
+      method: 'GET' as const,
+      path: '/api/user' as const,
+      responses: {
+        200: z.custom<typeof users.$inferSelect>(),
+        401: errorSchemas.unauthorized,
+      },
+    },
+  },
+  
+  // === COMPANY ===
+  company: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/company' as const,
+      responses: {
+        200: z.custom<typeof companies.$inferSelect>(),
+      },
+    },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/company' as const,
+      input: insertCompanySchema.partial(),
+      responses: {
+        200: z.custom<typeof companies.$inferSelect>(),
+      },
+    },
+  },
+
+  // === USERS (TEAM) ===
+  users: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/users' as const,
+      responses: {
+        200: z.array(z.custom<typeof users.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/users' as const,
+      input: insertUserSchema,
+      responses: {
+        201: z.custom<typeof users.$inferSelect>(),
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/users/:id' as const,
+      responses: {
+        204: z.void(),
+      },
+    },
+  },
+
+  // === QUEUES ===
+  queues: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/queues' as const,
+      responses: {
+        200: z.array(z.custom<typeof queues.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/queues' as const,
+      input: insertQueueSchema,
+      responses: {
+        201: z.custom<typeof queues.$inferSelect>(),
+      },
+    },
+  },
+
+  // === CONVERSATIONS ===
+  conversations: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/conversations' as const,
+      input: z.object({
+        status: z.enum(["open", "waiting", "solved"]).optional(),
+        assignedToMe: z.string().optional(), // 'true' or 'false'
+        queueId: z.string().optional(),
+      }).optional(),
+      responses: {
+        200: z.array(z.custom<typeof conversations.$inferSelect & { 
+          contact: typeof contacts.$inferSelect,
+          lastMessage?: typeof messages.$inferSelect,
+          unreadCount: number
+        }>()),
+      },
+    },
+    get: {
+      method: 'GET' as const,
+      path: '/api/conversations/:id' as const,
+      responses: {
+        200: z.custom<typeof conversations.$inferSelect & {
+          contact: typeof contacts.$inferSelect,
+          messages: typeof messages.$inferSelect[]
+        }>(),
+        404: errorSchemas.notFound,
+      },
+    },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/conversations/:id' as const,
+      input: z.object({
+        status: z.enum(["open", "waiting", "solved"]).optional(),
+        assignedToId: z.number().nullable().optional(),
+        queueId: z.number().nullable().optional(),
+      }),
+      responses: {
+        200: z.custom<typeof conversations.$inferSelect>(),
+      },
+    },
+  },
+
+  // === MESSAGES ===
+  messages: {
+    create: {
+      method: 'POST' as const,
+      path: '/api/conversations/:conversationId/messages' as const,
+      input: z.object({
+        content: z.string(),
+        type: z.enum(["text", "image", "document", "template"]).default("text"),
+      }),
+      responses: {
+        201: z.custom<typeof messages.$inferSelect>(),
+      },
+    },
+  },
+
+  // === CHATBOT ===
+  chatbots: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/chatbots' as const,
+      responses: {
+        200: z.array(z.custom<typeof chatbotFlows.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/chatbots' as const,
+      input: insertChatbotFlowSchema,
+      responses: {
+        201: z.custom<typeof chatbotFlows.$inferSelect>(),
+      },
+    },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/chatbots/:id' as const,
+      input: insertChatbotFlowSchema.partial(),
+      responses: {
+        200: z.custom<typeof chatbotFlows.$inferSelect>(),
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/chatbots/:id' as const,
+      responses: {
+        204: z.void(),
+      },
+    },
+  },
+
+  // === ANALYTICS / DASHBOARD ===
+  dashboard: {
+    stats: {
+      method: 'GET' as const,
+      path: '/api/dashboard/stats' as const,
+      responses: {
+        200: z.object({
+          openConversations: z.number(),
+          waitingConversations: z.number(),
+          solvedToday: z.number(),
+          activeAgents: z.number(),
+        }),
+      },
+    },
+  }
+};
+
+export function buildUrl(path: string, params?: Record<string, string | number>): string {
+  let url = path;
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (url.includes(`:${key}`)) {
+        url = url.replace(`:${key}`, String(value));
+      }
+    });
+  }
+  return url;
+}

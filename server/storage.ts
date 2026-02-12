@@ -1,38 +1,233 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { 
+  users, companies, contacts, queues, conversations, messages, chatbotFlows, appointments, googleIntegrations,
+  type User, type Company, type Contact, type Queue, type Conversation, type Message, type ChatbotFlow, type Appointment, type GoogleIntegration,
+  type InsertUser, type InsertCompany, type InsertContact, type InsertQueue, type InsertChatbotFlow, type InsertAppointment
+} from "@shared/schema";
+import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
+  // Users & Auth
+  getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  getUsersByCompany(companyId: number): Promise<User[]>;
+
+  // Companies
+  getCompany(id: number): Promise<Company | undefined>;
+  createCompany(company: InsertCompany): Promise<Company>;
+  updateCompany(id: number, data: Partial<InsertCompany>): Promise<Company>;
+
+  // Contacts
+  getContact(id: number): Promise<Contact | undefined>;
+  getContactByPhone(companyId: number, phone: string): Promise<Contact | undefined>;
+  createContact(contact: InsertContact): Promise<Contact>;
+
+  // Queues
+  getQueues(companyId: number): Promise<Queue[]>;
+  createQueue(queue: InsertQueue): Promise<Queue>;
+
+  // Conversations
+  getConversations(companyId: number, filters?: { status?: string, assignedToId?: number, queueId?: number }): Promise<(Conversation & { contact: Contact, unreadCount: number })[]>;
+  getConversation(id: number): Promise<(Conversation & { contact: Contact, messages: Message[] }) | undefined>;
+  createConversation(conversation: Partial<Conversation> & { companyId: number, contactId: number }): Promise<Conversation>;
+  updateConversation(id: number, data: Partial<Conversation>): Promise<Conversation>;
+  
+  // Messages
+  createMessage(message: { conversationId: number, content: string, type: string, fromMe: boolean, whatsappMessageId?: string }): Promise<Message>;
+  getMessages(conversationId: number): Promise<Message[]>;
+
+  // Chatbots
+  getChatbotFlows(companyId: number): Promise<ChatbotFlow[]>;
+  createChatbotFlow(flow: InsertChatbotFlow): Promise<ChatbotFlow>;
+  updateChatbotFlow(id: number, data: Partial<InsertChatbotFlow>): Promise<ChatbotFlow>;
+  deleteChatbotFlow(id: number): Promise<void>;
+
+  // Dashboard Stats
+  getDashboardStats(companyId: number): Promise<{ open: number, waiting: number, solved: number }>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+export class DatabaseStorage implements IStorage {
+  // === USERS ===
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async getUsersByCompany(companyId: number): Promise<User[]> {
+    return db.select().from(users).where(eq(users.companyId, companyId));
+  }
+
+  // === COMPANIES ===
+  async getCompany(id: number): Promise<Company | undefined> {
+    const [company] = await db.select().from(companies).where(eq(companies.id, id));
+    return company;
+  }
+
+  async createCompany(insertCompany: InsertCompany): Promise<Company> {
+    const [company] = await db.insert(companies).values(insertCompany).returning();
+    return company;
+  }
+
+  async updateCompany(id: number, data: Partial<InsertCompany>): Promise<Company> {
+    const [company] = await db.update(companies).set(data).where(eq(companies.id, id)).returning();
+    return company;
+  }
+
+  // === CONTACTS ===
+  async getContact(id: number): Promise<Contact | undefined> {
+    const [contact] = await db.select().from(contacts).where(eq(contacts.id, id));
+    return contact;
+  }
+
+  async getContactByPhone(companyId: number, phone: string): Promise<Contact | undefined> {
+    const [contact] = await db.select().from(contacts).where(and(eq(contacts.companyId, companyId), eq(contacts.phone, phone)));
+    return contact;
+  }
+
+  async createContact(insertContact: InsertContact): Promise<Contact> {
+    const [contact] = await db.insert(contacts).values(insertContact).returning();
+    return contact;
+  }
+
+  // === QUEUES ===
+  async getQueues(companyId: number): Promise<Queue[]> {
+    return db.select().from(queues).where(eq(queues.companyId, companyId));
+  }
+
+  async createQueue(insertQueue: InsertQueue): Promise<Queue> {
+    const [queue] = await db.insert(queues).values(insertQueue).returning();
+    return queue;
+  }
+
+  // === CONVERSATIONS ===
+  async getConversations(companyId: number, filters?: { status?: string, assignedToId?: number, queueId?: number }): Promise<(Conversation & { contact: Contact, unreadCount: number })[]> {
+    let query = db.select({
+      conversation: conversations,
+      contact: contacts,
+    })
+    .from(conversations)
+    .innerJoin(contacts, eq(conversations.contactId, contacts.id))
+    .where(eq(conversations.companyId, companyId));
+
+    if (filters?.status) {
+      // @ts-ignore
+      query = query.where(eq(conversations.status, filters.status));
+    }
+    if (filters?.assignedToId) {
+      query = query.where(eq(conversations.assignedToId, filters.assignedToId));
+    }
+    if (filters?.queueId) {
+      query = query.where(eq(conversations.queueId, filters.queueId));
+    }
+
+    const results = await query.orderBy(desc(conversations.lastMessageAt));
+    
+    return results.map(r => ({
+      ...r.conversation,
+      contact: r.contact,
+      unreadCount: r.conversation.unreadCount || 0
+    }));
+  }
+
+  async getConversation(id: number): Promise<(Conversation & { contact: Contact, messages: Message[] }) | undefined> {
+    const [result] = await db.select({
+        conversation: conversations,
+        contact: contacts,
+      })
+      .from(conversations)
+      .innerJoin(contacts, eq(conversations.contactId, contacts.id))
+      .where(eq(conversations.id, id));
+      
+    if (!result) return undefined;
+
+    const msgs = await db.select().from(messages).where(eq(messages.conversationId, id)).orderBy(messages.createdAt);
+
+    return {
+      ...result.conversation,
+      contact: result.contact,
+      messages: msgs
+    };
+  }
+
+  async createConversation(data: Partial<Conversation> & { companyId: number, contactId: number }): Promise<Conversation> {
+    const [conv] = await db.insert(conversations).values({
+      ...data,
+      status: "open", 
+      unreadCount: 0
+    }).returning();
+    return conv;
+  }
+
+  async updateConversation(id: number, data: Partial<Conversation>): Promise<Conversation> {
+    const [conv] = await db.update(conversations).set(data).where(eq(conversations.id, id)).returning();
+    return conv;
+  }
+
+  // === MESSAGES ===
+  async createMessage(data: { conversationId: number, content: string, type: string, fromMe: boolean, whatsappMessageId?: string }): Promise<Message> {
+    const [msg] = await db.insert(messages).values({
+      ...data,
+      // @ts-ignore
+      type: data.type
+    }).returning();
+
+    // Update conversation last message timestamp
+    await db.update(conversations)
+      .set({ 
+        lastMessageAt: new Date(),
+        unreadCount: data.fromMe ? 0 : sql`${conversations.unreadCount} + 1`
+      })
+      .where(eq(conversations.id, data.conversationId));
+
+    return msg;
+  }
+
+  async getMessages(conversationId: number): Promise<Message[]> {
+    return db.select().from(messages).where(eq(messages.conversationId, conversationId)).orderBy(messages.createdAt);
+  }
+
+  // === CHATBOTS ===
+  async getChatbotFlows(companyId: number): Promise<ChatbotFlow[]> {
+    return db.select().from(chatbotFlows).where(eq(chatbotFlows.companyId, companyId));
+  }
+
+  async createChatbotFlow(insertFlow: InsertChatbotFlow): Promise<ChatbotFlow> {
+    const [flow] = await db.insert(chatbotFlows).values(insertFlow).returning();
+    return flow;
+  }
+
+  async updateChatbotFlow(id: number, data: Partial<InsertChatbotFlow>): Promise<ChatbotFlow> {
+    const [flow] = await db.update(chatbotFlows).set(data).where(eq(chatbotFlows.id, id)).returning();
+    return flow;
+  }
+
+  async deleteChatbotFlow(id: number): Promise<void> {
+    await db.delete(chatbotFlows).where(eq(chatbotFlows.id, id));
+  }
+
+  // === DASHBOARD ===
+  async getDashboardStats(companyId: number): Promise<{ open: number, waiting: number, solved: number }> {
+    const open = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'open')));
+    const waiting = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'waiting')));
+    const solved = await db.select({ count: sql<number>`count(*)` }).from(conversations).where(and(eq(conversations.companyId, companyId), eq(conversations.status, 'solved')));
+    
+    return {
+      open: Number(open[0]?.count || 0),
+      waiting: Number(waiting[0]?.count || 0),
+      solved: Number(solved[0]?.count || 0),
+    };
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
