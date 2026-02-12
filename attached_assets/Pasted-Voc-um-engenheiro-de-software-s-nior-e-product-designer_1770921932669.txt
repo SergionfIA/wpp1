@@ -1,0 +1,267 @@
+Você é um engenheiro de software sênior e product designer. Crie uma aplicação web SaaS completa para gestão de atendimento via WhatsApp Business (API oficial Meta Cloud API), com integração ao Google Agenda (suportando múltiplas agendas), controle de acesso por usuários (RBAC), chatbot com fluxo configurável e sistema de filas com dashboards operacionais.
+
+OBJETIVO
+Uma plataforma multiempresa (multi-tenant), onde cada empresa conecta seu WhatsApp Business (Meta), integra uma ou mais agendas do Google, gerencia atendentes e utiliza chatbot automatizado para triagem, menu de atendimento e agendamento automático.
+
+STACK (sugestão, pode melhorar se necessário)
+- Frontend: Next.js + TypeScript + Tailwind
+- Backend: Node.js (API Routes ou Express modularizado)
+- Banco: PostgreSQL com Prisma ORM
+- Auth: NextAuth ou JWT + RBAC
+- Realtime: WebSocket ou SSE
+- Deploy: compatível com Replit
+- Código organizado em camadas (controllers, services, repositories)
+
+===========================
+1) AUTENTICAÇÃO E CONTROLE DE ACESSO (RBAC)
+===========================
+Perfis:
+- ADMIN
+- SUPERVISOR
+- ATENDENTE
+- LEITURA
+
+Permissões:
+
+ADMIN:
+- Gerenciar usuários
+- Configurar integrações (Meta e Google)
+- Criar e editar chatbot
+- Criar fluxos de menu
+- Configurar filas
+- Configurar regras automáticas
+- Acessar todos dashboards e relatórios
+- Auditoria completa
+
+SUPERVISOR:
+- Monitorar filas
+- Ver dashboards
+- Acompanhar atendentes
+- Transferir conversas
+- Gerar relatórios
+
+ATENDENTE:
+- Assumir conversas
+- Responder mensagens
+- Criar agendamentos manuais
+- Aplicar tags
+- Encerrar atendimento
+
+LEITURA:
+- Apenas visualização de dashboards e relatórios
+
+Registrar logs de auditoria para ações críticas.
+
+===========================
+2) INTEGRAÇÃO META WHATSAPP CLOUD API
+===========================
+- Configuração por empresa:
+  - Phone Number ID
+  - WABA ID
+  - Token
+  - App Secret
+- Armazenamento seguro (criptografado)
+- Envio e recebimento de mensagens
+- Templates (HSM)
+- Validação de assinatura do webhook
+- Suporte a múltiplos números por empresa
+
+Webhook:
+- GET /api/webhook/meta (verificação challenge)
+- POST /api/webhook/meta (mensagens e status)
+- Validação X-Hub-Signature-256
+- Idempotência por message_id
+
+===========================
+3) CHATBOT ADMIN (CONSTRUTOR VISUAL DE FLUXO)
+===========================
+
+No painel ADMIN, incluir módulo "Chatbot Builder" com:
+
+A) CRIADOR DE MENU DE ATENDIMENTO
+- Interface visual tipo fluxograma (drag and drop)
+- Blocos:
+  - Mensagem de texto
+  - Menu com opções numeradas
+  - Condição por palavra-chave
+  - Transferir para fila
+  - Encerrar
+  - Agendamento
+  - Coletar dados (nome, CPF, data, e-mail)
+- Possibilidade de múltiplos fluxos (ex: horário comercial e fora do horário)
+
+B) FLUXO DE MENU
+Exemplo:
+Mensagem inicial:
+"Olá! Escolha uma opção:
+1 - Agendamento
+2 - Falar com atendente
+3 - Financeiro"
+
+- Opções levam para:
+  - Submenus
+  - Fila específica
+  - Agendamento automático
+  - Respostas automáticas
+
+C) AGENDAMENTO AUTOMATIZADO VIA CHATBOT
+Integração com Google Agenda para:
+- Consultar horários disponíveis
+- Criar evento automaticamente
+- Confirmar horário com usuário
+- Enviar confirmação via WhatsApp
+- Cancelar ou reagendar
+
+Fluxo automatizado:
+1. Usuário escolhe "Agendamento"
+2. Bot pergunta data desejada
+3. Consulta disponibilidade nas agendas configuradas
+4. Sugere horários livres
+5. Usuário escolhe
+6. Evento é criado no Google Calendar
+7. Mensagem de confirmação é enviada
+
+Permitir:
+- Selecionar qual agenda usar
+- Regras por tipo de serviço
+- Definir duração padrão do evento
+- Buffer entre horários
+
+D) REGRAS DO CHATBOT
+- Ativo/inativo
+- Prioridade antes da fila humana
+- Fallback para atendente
+- Tempo máximo de espera antes de transferir
+
+===========================
+4) FILAS E DISTRIBUIÇÃO
+===========================
+- Fila geral e filas por setor
+- SLA configurável
+- Prioridade
+- Round-robin automático
+- Atribuição manual
+- Indicador de atendentes online
+- Monitor em tempo real
+
+===========================
+5) PAINEL DE ATENDIMENTO (INBOX)
+===========================
+- Lista de conversas
+- Filtros (aberto, aguardando, resolvido)
+- Chat em tempo real
+- Notas internas
+- Tags
+- Respostas rápidas (macros)
+- Indicador da janela 24h
+- Botão "Ativar Bot" / "Desativar Bot" por conversa
+
+===========================
+6) GOOGLE AGENDA (MÚLTIPLAS AGENDAS)
+===========================
+- OAuth Google
+- Listar calendários disponíveis
+- Permitir ativar múltiplas agendas
+- CRUD de eventos
+- Vincular evento à conversa
+- Visualização dia/semana
+- Logs de sincronização
+
+===========================
+7) DASHBOARDS
+===========================
+Dashboard Geral:
+- Conversas abertas
+- Tempo médio 1ª resposta
+- Tempo médio resolução
+- SLA dentro/fora
+- Volume por dia
+- Taxa de abandono
+
+Dashboard por atendente:
+- Produtividade
+- Conversas resolvidas
+- Tempo médio
+- Transferências
+
+Dashboard de chatbot:
+- Quantidade de atendimentos automáticos
+- Taxa de resolução pelo bot
+- Taxa de transferência para humano
+- Agendamentos realizados automaticamente
+
+Gráficos simples (linha e barras).
+
+===========================
+8) MODELO DE DADOS (ADICIONAR CHATBOT)
+===========================
+
+Adicionar tabelas:
+
+ChatbotFlow
+- id
+- companyId
+- name
+- active
+- startNodeId
+- createdAt
+
+ChatbotNode
+- id
+- flowId
+- type (message, menu, condition, transfer, schedule, collect_input, end)
+- contentJson
+- positionX
+- positionY
+
+ChatbotEdge
+- id
+- fromNodeId
+- toNodeId
+- conditionValue
+
+AppointmentRules
+- id
+- companyId
+- serviceName
+- durationMinutes
+- calendarId
+- bufferMinutes
+- active
+
+===========================
+9) SEGURANÇA
+===========================
+- Hash de senha
+- Criptografia de tokens
+- Rate limit
+- Validação webhook
+- Controle de permissões por rota
+
+===========================
+10) ENTREGÁVEL
+===========================
+- Projeto completo funcional
+- .env.example
+- README com:
+  - Configuração Meta
+  - Configuração Webhook
+  - Configuração Google OAuth
+  - Migrações
+  - Seed inicial
+
+Seed deve incluir:
+- 1 empresa
+- 1 admin
+- 1 supervisor
+- 2 atendentes
+- 1 fluxo chatbot exemplo com menu
+- 2 filas
+- 5 conversas simuladas
+
+IMPORTANTE:
+- Onde integração real não for possível, criar mock isolado
+- Código organizado e escalável
+- Pronto para rodar no Replit com npm run dev
+
+Implemente agora.
