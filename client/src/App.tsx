@@ -15,6 +15,7 @@ import Chatbots from "@/pages/Chatbots";
 import ChatbotEditor from "@/pages/ChatbotEditor";
 import Team from "@/pages/Team";
 import Settings from "@/pages/Settings";
+import Clinics from "@/pages/Clinics";
 
 function ProtectedRoute({ component: Component, path }: { component: React.ComponentType; path: string }) {
   const { user, isLoading } = useAuth();
@@ -55,6 +56,9 @@ function Router() {
       </Route>
       <Route path="/chatbots">
         <ProtectedRoute component={Chatbots} path="/chatbots" />
+      </Route>
+      <Route path="/clinics">
+        <ProtectedRoute component={Clinics} path="/clinics" />
       </Route>
       <Route path="/team">
         <ProtectedRoute component={Team} path="/team" />

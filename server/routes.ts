@@ -150,6 +150,35 @@ export async function registerRoutes(
           fromMe: false,
           whatsappMessageId: message.id
         });
+
+        if (type === "text" && text) {
+          const company = await storage.getCompany(companyId);
+          const { processChatbotMessage } = await import("./chatbot-engine");
+          
+          const sendWhatsAppReply = async (replyText: string) => {
+            if (company?.whatsappToken && company?.whatsappPhoneId) {
+              try {
+                await fetch(`https://graph.facebook.com/v18.0/${company.whatsappPhoneId}/messages`, {
+                  method: "POST",
+                  headers: {
+                    "Authorization": `Bearer ${company.whatsappToken}`,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    messaging_product: "whatsapp",
+                    to: from,
+                    type: "text",
+                    text: { body: replyText },
+                  }),
+                });
+              } catch (sendErr) {
+                console.error("Erro ao enviar resposta WhatsApp:", sendErr);
+              }
+            }
+          };
+
+          await processChatbotMessage(storage, companyId, from, text, conversationId, sendWhatsAppReply);
+        }
       }
       res.sendStatus(200);
     } catch (err) {
@@ -332,6 +361,156 @@ export async function registerRoutes(
       res.sendStatus(204);
     } catch (err) {
       res.status(400).json({ message: "Erro ao excluir resposta rápida" });
+    }
+  });
+
+  // === CLÍNICAS ===
+  app.get(api.clinics.list.path, requireAuth, async (req, res) => {
+    // @ts-ignore
+    const result = await storage.getClinics(req.user.companyId);
+    res.json(result);
+  });
+
+  app.post(api.clinics.create.path, requireAuth, async (req, res) => {
+    try {
+      // @ts-ignore
+      const clinic = await storage.createClinic({ ...req.body, companyId: req.user.companyId });
+      res.status(201).json(clinic);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao criar clinica" });
+    }
+  });
+
+  app.patch("/api/clinics/:id", requireAuth, async (req, res) => {
+    try {
+      const clinic = await storage.updateClinic(Number(req.params.id), req.body);
+      res.json(clinic);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao atualizar clinica" });
+    }
+  });
+
+  app.delete("/api/clinics/:id", requireAuth, async (req, res) => {
+    try {
+      await storage.deleteClinic(Number(req.params.id));
+      res.sendStatus(204);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao excluir clinica" });
+    }
+  });
+
+  // === GOOGLE CALENDAR ===
+  app.get(api.calendar.listCalendars.path, requireAuth, async (req, res) => {
+    try {
+      const { listCalendars } = await import("./google-calendar");
+      const calendars = await listCalendars();
+      res.json(calendars);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message || "Erro ao listar calendarios" });
+    }
+  });
+
+  app.get(api.calendar.links.path, requireAuth, async (req, res) => {
+    // @ts-ignore
+    const links = await storage.getCalendarLinks(req.user.companyId);
+    res.json(links);
+  });
+
+  app.post(api.calendar.createLink.path, requireAuth, async (req, res) => {
+    try {
+      // @ts-ignore
+      const link = await storage.createCalendarLink({ ...req.body, companyId: req.user.companyId });
+      res.status(201).json(link);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao vincular calendario" });
+    }
+  });
+
+  app.delete("/api/calendar/links/:id", requireAuth, async (req, res) => {
+    try {
+      await storage.deleteCalendarLink(Number(req.params.id));
+      res.sendStatus(204);
+    } catch (err) {
+      res.status(400).json({ message: "Erro ao desvincular calendario" });
+    }
+  });
+
+  app.get("/api/calendar/availability/:clinicId", requireAuth, async (req, res) => {
+    try {
+      const clinicId = Number(req.params.clinicId);
+      const date = (req.query as any).date || new Date().toISOString().split("T")[0];
+      
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic) return res.status(404).json({ message: "Clinica nao encontrada" });
+
+      const link = await storage.getCalendarLinkByClinic(clinicId);
+      if (!link) return res.status(404).json({ message: "Calendario nao vinculado a esta clinica" });
+
+      const { getAvailableSlots } = await import("./google-calendar");
+      const slots = await getAvailableSlots(
+        link.calendarId,
+        date,
+        clinic.startTime,
+        clinic.endTime,
+        clinic.breakStartTime,
+        clinic.breakEndTime,
+        clinic.slotDurationMinutes || 30
+      );
+      res.json(slots);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message || "Erro ao buscar disponibilidade" });
+    }
+  });
+
+  // === AGENDAMENTOS ===
+  app.get(api.appointments.list.path, requireAuth, async (req, res) => {
+    // @ts-ignore
+    const appts = await storage.getAppointments(req.user.companyId);
+    res.json(appts);
+  });
+
+  app.post(api.appointments.create.path, requireAuth, async (req, res) => {
+    try {
+      const { clinicId, contactName, contactCompany, contactPhone, startTime, endTime } = req.body;
+      
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic) return res.status(404).json({ message: "Clinica nao encontrada" });
+
+      const link = await storage.getCalendarLinkByClinic(clinicId);
+      if (!link) return res.status(404).json({ message: "Calendario nao vinculado" });
+
+      // @ts-ignore
+      let contact = await storage.getContactByPhone(req.user.companyId, contactPhone);
+      if (!contact) {
+        // @ts-ignore
+        contact = await storage.createContact({ companyId: req.user.companyId, phone: contactPhone, name: contactName });
+      }
+
+      const { createCalendarEvent } = await import("./google-calendar");
+      const description = `Nome: ${contactName}\nEmpresa: ${contactCompany}\nTelefone: ${contactPhone}`;
+      const eventResult = await createCalendarEvent(
+        link.calendarId,
+        `Consulta - ${contactName} (${contactCompany})`,
+        description,
+        startTime,
+        endTime
+      );
+
+      const appointment = await storage.createAppointment({
+        // @ts-ignore
+        companyId: req.user.companyId,
+        contactId: contact.id,
+        startTime: new Date(startTime),
+        endTime: new Date(endTime),
+        title: `Consulta - ${contactName}`,
+        description,
+        googleEventId: eventResult.eventId,
+        status: "confirmado",
+      });
+
+      res.status(201).json(appointment);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message || "Erro ao criar agendamento" });
     }
   });
 
@@ -570,6 +749,17 @@ async function seed() {
       edges: [
         { id: "e1-2", source: "1", target: "2" }
       ] as any
+    });
+
+    await storage.createChatbotFlow({
+      companyId: company.id,
+      name: "Agendamento de Consultas",
+      active: true,
+      triggerKeyword: "agendar,agendamento,consulta,marcar",
+      nodes: [
+        { id: "1", type: "agendamento", content: "Fluxo automatico de agendamento. O chatbot ira listar clinicas, datas, horarios disponiveis, coletar dados do paciente e criar o evento no Google Calendar.", position: { x: 100, y: 100 } }
+      ] as any,
+      edges: [] as any
     });
   }
 }

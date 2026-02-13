@@ -5,13 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Save, Plus, Trash2, MessageSquare, List, GitBranch, Zap, GripVertical, X } from "lucide-react";
+import { ArrowLeft, Save, Plus, Trash2, MessageSquare, List, GitBranch, Zap, GripVertical, X, CalendarCheck } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface FlowNode {
   id: string;
-  type: "message" | "menu" | "condition" | "action";
+  type: "message" | "menu" | "condition" | "action" | "agendamento";
   content: string;
   position: { x: number; y: number };
 }
@@ -26,7 +26,8 @@ const NODE_TYPE_CONFIG = {
   message: { label: "Mensagem", icon: MessageSquare, color: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30" },
   menu: { label: "Menu", icon: List, color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" },
   condition: { label: "Condição", icon: GitBranch, color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30" },
-  action: { label: "Ação", icon: Zap, color: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30" },
+  action: { label: "Acao", icon: Zap, color: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30" },
+  agendamento: { label: "Agendamento", icon: CalendarCheck, color: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30" },
 } as const;
 
 export default function ChatbotEditor() {

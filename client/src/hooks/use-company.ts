@@ -275,3 +275,162 @@ export function useDeleteQuickReply() {
     },
   });
 }
+
+// === CLÍNICAS ===
+export function useClinics() {
+  return useQuery({
+    queryKey: [api.clinics.list.path],
+    queryFn: async () => {
+      const res = await fetch(api.clinics.list.path, { credentials: "include" });
+      if (!res.ok) throw new Error("Falha ao buscar clinicas");
+      return api.clinics.list.responses[200].parse(await res.json());
+    },
+  });
+}
+
+type CreateClinicInput = z.infer<typeof api.clinics.create.input>;
+
+export function useCreateClinic() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (data: CreateClinicInput) => {
+      const res = await fetch(api.clinics.create.path, {
+        method: api.clinics.create.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao criar clinica");
+      return api.clinics.create.responses[201].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.clinics.list.path] });
+      toast({ title: "Sucesso", description: "Clinica cadastrada" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao criar clinica", variant: "destructive" });
+    },
+  });
+}
+
+export function useUpdateClinic() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<CreateClinicInput> }) => {
+      const res = await fetch(buildUrl(api.clinics.update.path, { id }), {
+        method: api.clinics.update.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao atualizar clinica");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.clinics.list.path] });
+      toast({ title: "Sucesso", description: "Clinica atualizada" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao atualizar clinica", variant: "destructive" });
+    },
+  });
+}
+
+export function useDeleteClinic() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(buildUrl(api.clinics.delete.path, { id }), {
+        method: api.clinics.delete.method,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao excluir clinica");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.clinics.list.path] });
+      toast({ title: "Sucesso", description: "Clinica excluida" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao excluir clinica", variant: "destructive" });
+    },
+  });
+}
+
+// === GOOGLE CALENDAR ===
+export function useGoogleCalendars() {
+  return useQuery({
+    queryKey: [api.calendar.listCalendars.path],
+    queryFn: async () => {
+      const res = await fetch(api.calendar.listCalendars.path, { credentials: "include" });
+      if (!res.ok) throw new Error("Falha ao listar calendarios");
+      return api.calendar.listCalendars.responses[200].parse(await res.json());
+    },
+    retry: false,
+  });
+}
+
+export function useCalendarLinks() {
+  return useQuery({
+    queryKey: [api.calendar.links.path],
+    queryFn: async () => {
+      const res = await fetch(api.calendar.links.path, { credentials: "include" });
+      if (!res.ok) throw new Error("Falha ao buscar vinculos");
+      return api.calendar.links.responses[200].parse(await res.json());
+    },
+  });
+}
+
+type CreateCalendarLinkInput = z.infer<typeof api.calendar.createLink.input>;
+
+export function useCreateCalendarLink() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (data: CreateCalendarLinkInput) => {
+      const res = await fetch(api.calendar.createLink.path, {
+        method: api.calendar.createLink.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao vincular calendario");
+      return api.calendar.createLink.responses[201].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.calendar.links.path] });
+      toast({ title: "Sucesso", description: "Calendario vinculado a clinica" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao vincular calendario", variant: "destructive" });
+    },
+  });
+}
+
+export function useDeleteCalendarLink() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(buildUrl(api.calendar.deleteLink.path, { id }), {
+        method: api.calendar.deleteLink.method,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Falha ao desvincular");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.calendar.links.path] });
+      toast({ title: "Sucesso", description: "Vinculo removido" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao desvincular", variant: "destructive" });
+    },
+  });
+}

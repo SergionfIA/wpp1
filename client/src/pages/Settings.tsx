@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCompany, useUpdateCompany, useQuickReplies, useCreateQuickReply, useDeleteQuickReply } from "@/hooks/use-company";
+import { useCompany, useUpdateCompany, useQuickReplies, useCreateQuickReply, useDeleteQuickReply, useGoogleCalendars, useClinics, useCalendarLinks, useCreateCalendarLink, useDeleteCalendarLink } from "@/hooks/use-company";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,7 +31,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Loader2, MessageSquare, Calendar, Zap, Plus, Trash2 } from "lucide-react";
+import { Loader2, MessageSquare, Calendar, Zap, Plus, Trash2, Link2, Unlink } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
 
@@ -41,9 +49,16 @@ export default function Settings() {
   const { data: quickReplies, isLoading: isLoadingReplies } = useQuickReplies();
   const { mutate: createQuickReply, isPending: isCreating } = useCreateQuickReply();
   const { mutate: deleteQuickReply } = useDeleteQuickReply();
+  const { data: googleCalendars, isLoading: isLoadingCalendars, isError: calendarError } = useGoogleCalendars();
+  const { data: clinics } = useClinics();
+  const { data: calendarLinks } = useCalendarLinks();
+  const { mutate: createCalendarLink, isPending: isLinking } = useCreateCalendarLink();
+  const { mutate: deleteCalendarLink } = useDeleteCalendarLink();
   const [showNewReply, setShowNewReply] = useState(false);
   const [deleteReplyId, setDeleteReplyId] = useState<number | null>(null);
   const [newReply, setNewReply] = useState({ title: "", content: "", shortcut: "" });
+  const [linkCalendarId, setLinkCalendarId] = useState("");
+  const [linkClinicId, setLinkClinicId] = useState("");
 
   const generalForm = useForm({
     defaultValues: { name: "" },
@@ -328,47 +343,133 @@ export default function Settings() {
         </TabsContent>
 
         <TabsContent value="integrations">
-          <Card>
-            <CardHeader>
-              <CardTitle>Integrações Externas</CardTitle>
-              <CardDescription>
-                Conecte serviços de terceiros para melhorar seu fluxo de trabalho.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-red-100 dark:bg-red-950/30 rounded-lg">
-                    <Calendar className="w-6 h-6 text-red-600 dark:text-red-400" />
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5" />
+                  Google Agenda - Vinculos
+                </CardTitle>
+                <CardDescription>
+                  Vincule sub-calendarios do Google a clinicas para gerenciar agendamentos automaticamente.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {calendarError ? (
+                  <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-4 text-sm text-destructive">
+                    Google Calendar nao conectado. Verifique a integracao no painel do Replit.
                   </div>
-                  <div>
-                    <h4 className="font-medium">Google Agenda</h4>
-                    <p className="text-sm text-muted-foreground">
-                      Sincronize agendamentos e verifique disponibilidade.
-                    </p>
-                  </div>
-                </div>
-                <Button variant="outline" data-testid="button-connect-google">Conectar</Button>
-              </div>
+                ) : isLoadingCalendars ? (
+                  <div className="text-center py-6 text-muted-foreground text-sm">Carregando calendarios...</div>
+                ) : (
+                  <>
+                    <div className="space-y-4 p-4 rounded-lg border border-border">
+                      <h4 className="text-sm font-medium flex items-center gap-2">
+                        <Link2 className="w-4 h-4" />
+                        Novo Vinculo
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div className="space-y-1.5">
+                          <Label className="text-xs">Calendario Google</Label>
+                          <Select value={linkCalendarId} onValueChange={setLinkCalendarId}>
+                            <SelectTrigger data-testid="select-calendar">
+                              <SelectValue placeholder="Selecionar calendario" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {googleCalendars?.map(cal => (
+                                <SelectItem key={cal.id} value={cal.id}>{cal.summary}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs">Clinica</Label>
+                          <Select value={linkClinicId} onValueChange={setLinkClinicId}>
+                            <SelectTrigger data-testid="select-clinic-for-link">
+                              <SelectValue placeholder="Selecionar clinica" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {clinics?.filter(c => c.active).map(c => (
+                                <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Button
+                          onClick={() => {
+                            if (linkCalendarId && linkClinicId) {
+                              const cal = googleCalendars?.find(c => c.id === linkCalendarId);
+                              createCalendarLink({
+                                clinicId: Number(linkClinicId),
+                                calendarId: linkCalendarId,
+                                calendarName: cal?.summary || "",
+                              }, {
+                                onSuccess: () => {
+                                  setLinkCalendarId("");
+                                  setLinkClinicId("");
+                                },
+                              });
+                            }
+                          }}
+                          disabled={!linkCalendarId || !linkClinicId || isLinking}
+                          data-testid="button-create-calendar-link"
+                        >
+                          {isLinking ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Link2 className="w-4 h-4 mr-2" />}
+                          Vincular
+                        </Button>
+                      </div>
+                    </div>
 
-              <Separator />
+                    {calendarLinks && calendarLinks.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-medium">Vinculos Ativos</h4>
+                        {calendarLinks.map((link: any) => (
+                          <div key={link.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border" data-testid={`calendar-link-${link.id}`}>
+                            <div className="flex items-center gap-3 min-w-0">
+                              <Calendar className="w-4 h-4 text-muted-foreground shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium truncate">{link.calendarName}</p>
+                                <p className="text-xs text-muted-foreground truncate">
+                                  Clinica: {clinics?.find(c => c.id === link.clinicId)?.name || `ID ${link.clinicId}`}
+                                </p>
+                              </div>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => deleteCalendarLink(link.id)}
+                              data-testid={`button-delete-link-${link.id}`}
+                            >
+                              <Unlink className="w-4 h-4 text-destructive" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
-              <div className="flex items-center justify-between opacity-50">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-blue-100 dark:bg-blue-950/30 rounded-lg">
-                    <div className="w-6 h-6 text-blue-600 dark:text-blue-400 font-bold text-center">S</div>
-                  </div>
-                  <div>
-                    <h4 className="font-medium">Salesforce (Em Breve)</h4>
-                    <p className="text-sm text-muted-foreground">
-                      Sincronize contatos e leads automaticamente.
-                    </p>
-                  </div>
-                </div>
-                <Button variant="outline" disabled>Conectar</Button>
-              </div>
-            </CardContent>
-          </Card>
+                    {googleCalendars && googleCalendars.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-medium">Calendarios Disponiveis ({googleCalendars.length})</h4>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {googleCalendars.map(cal => {
+                            const linked = calendarLinks?.find((l: any) => l.calendarId === cal.id);
+                            return (
+                              <div key={cal.id} className="flex items-center gap-2 p-2.5 rounded-lg border border-border text-sm">
+                                <Calendar className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                <span className="truncate flex-1">{cal.summary}</span>
+                                {linked && <Badge variant="secondary">Vinculado</Badge>}
+                                {cal.primary && <Badge variant="outline">Principal</Badge>}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

@@ -113,6 +113,32 @@ export const appointments = pgTable("appointments", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Clínicas
+export const clinics = pgTable("clinics", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").references(() => companies.id).notNull(),
+  name: text("name").notNull(),
+  address: text("address"),
+  startTime: text("start_time").notNull(),
+  breakStartTime: text("break_start_time"),
+  breakEndTime: text("break_end_time"),
+  endTime: text("end_time").notNull(),
+  slotDurationMinutes: integer("slot_duration_minutes").default(30),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Vínculos Google Calendar <-> Clínica
+export const calendarLinks = pgTable("calendar_links", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").references(() => companies.id).notNull(),
+  clinicId: integer("clinic_id").references(() => clinics.id).notNull(),
+  calendarId: text("calendar_id").notNull(),
+  calendarName: text("calendar_name"),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Respostas Rápidas (Tags com mensagens pré-definidas)
 export const quickReplies = pgTable("quick_replies", {
   id: serial("id").primaryKey(),
@@ -155,6 +181,8 @@ export const insertQueueSchema = createInsertSchema(queues).omit({ id: true, cre
 export const insertChatbotFlowSchema = createInsertSchema(chatbotFlows).omit({ id: true, createdAt: true });
 export const insertAppointmentSchema = createInsertSchema(appointments).omit({ id: true, createdAt: true });
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true, whatsappMessageId: true });
+export const insertClinicSchema = createInsertSchema(clinics).omit({ id: true, createdAt: true });
+export const insertCalendarLinkSchema = createInsertSchema(calendarLinks).omit({ id: true, createdAt: true });
 export const insertQuickReplySchema = createInsertSchema(quickReplies).omit({ id: true, createdAt: true });
 
 // === TYPES ===
@@ -167,8 +195,12 @@ export type Message = typeof messages.$inferSelect;
 export type ChatbotFlow = typeof chatbotFlows.$inferSelect;
 export type Appointment = typeof appointments.$inferSelect;
 export type GoogleIntegration = typeof googleIntegrations.$inferSelect;
+export type Clinic = typeof clinics.$inferSelect;
+export type CalendarLink = typeof calendarLinks.$inferSelect;
 export type QuickReply = typeof quickReplies.$inferSelect;
 
+export type InsertClinic = z.infer<typeof insertClinicSchema>;
+export type InsertCalendarLink = z.infer<typeof insertCalendarLinkSchema>;
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertContact = z.infer<typeof insertContactSchema>;

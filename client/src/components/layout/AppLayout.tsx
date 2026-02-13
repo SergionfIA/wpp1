@@ -10,7 +10,8 @@ import {
   LogOut,
   Menu,
   X,
-  Bell
+  Bell,
+  Building2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,8 +41,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { name: 'Painel', href: '/', icon: LayoutDashboard },
     { name: 'Atendimento', href: '/inbox', icon: MessageSquare },
     { name: 'Chatbots', href: '/chatbots', icon: Bot },
+    { name: 'Clinicas', href: '/clinics', icon: Building2 },
     { name: 'Equipe', href: '/team', icon: Users },
-    { name: 'Configurações', href: '/settings', icon: Settings },
+    { name: 'Configuracoes', href: '/settings', icon: Settings },
   ];
 
   const NavContent = () => (

@@ -7,6 +7,8 @@ import {
   insertChatbotFlowSchema,
   insertAppointmentSchema,
   insertQuickReplySchema,
+  insertClinicSchema,
+  insertCalendarLinkSchema,
   users,
   companies,
   contacts,
@@ -15,6 +17,9 @@ import {
   messages,
   chatbotFlows,
   quickReplies,
+  clinics,
+  calendarLinks,
+  appointments,
 } from './schema';
 
 // Schemas de erro compartilhados
@@ -276,6 +281,115 @@ export const api = {
       path: '/api/quick-replies/:id' as const,
       responses: {
         204: z.void(),
+      },
+    },
+  },
+
+  // === CLÍNICAS ===
+  clinics: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/clinics' as const,
+      responses: {
+        200: z.array(z.custom<typeof clinics.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/clinics' as const,
+      input: insertClinicSchema.omit({ companyId: true }),
+      responses: {
+        201: z.custom<typeof clinics.$inferSelect>(),
+      },
+    },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/clinics/:id' as const,
+      input: insertClinicSchema.omit({ companyId: true }).partial(),
+      responses: {
+        200: z.custom<typeof clinics.$inferSelect>(),
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/clinics/:id' as const,
+      responses: {
+        204: z.void(),
+      },
+    },
+  },
+
+  // === GOOGLE CALENDAR ===
+  calendar: {
+    listCalendars: {
+      method: 'GET' as const,
+      path: '/api/calendar/list' as const,
+      responses: {
+        200: z.array(z.object({
+          id: z.string(),
+          summary: z.string(),
+          description: z.string(),
+          primary: z.boolean(),
+        })),
+      },
+    },
+    links: {
+      method: 'GET' as const,
+      path: '/api/calendar/links' as const,
+      responses: {
+        200: z.array(z.custom<typeof calendarLinks.$inferSelect & { clinic?: typeof clinics.$inferSelect }>()),
+      },
+    },
+    createLink: {
+      method: 'POST' as const,
+      path: '/api/calendar/links' as const,
+      input: insertCalendarLinkSchema.omit({ companyId: true }),
+      responses: {
+        201: z.custom<typeof calendarLinks.$inferSelect>(),
+      },
+    },
+    deleteLink: {
+      method: 'DELETE' as const,
+      path: '/api/calendar/links/:id' as const,
+      responses: {
+        204: z.void(),
+      },
+    },
+    availability: {
+      method: 'GET' as const,
+      path: '/api/calendar/availability/:clinicId' as const,
+      responses: {
+        200: z.array(z.object({
+          start: z.string(),
+          end: z.string(),
+          display: z.string(),
+        })),
+      },
+    },
+  },
+
+  // === AGENDAMENTOS ===
+  appointments: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/appointments' as const,
+      responses: {
+        200: z.array(z.custom<typeof appointments.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/appointments' as const,
+      input: z.object({
+        clinicId: z.number(),
+        contactName: z.string(),
+        contactCompany: z.string(),
+        contactPhone: z.string(),
+        startTime: z.string(),
+        endTime: z.string(),
+      }),
+      responses: {
+        201: z.custom<typeof appointments.$inferSelect>(),
       },
     },
   },

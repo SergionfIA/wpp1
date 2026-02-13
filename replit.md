@@ -11,7 +11,9 @@ Key features:
 - **Quick replies**: Pre-defined message templates with shortcuts (accessible via "/" in chat input)
 - **Conversation management**: Delete conversations, status management (aberto/aguardando/resolvido)
 - **Dashboard**: Analytics with conversation stats and charts
-- **Google Calendar integration**: Appointment scheduling (planned)
+- **Google Calendar integration**: Full appointment scheduling with clinic management, calendar linking, and chatbot auto-scheduling
+- **Clinic management**: CRUD for clinics with working hours, break times, slot duration, and active/inactive toggle
+- **Chatbot auto-scheduling**: Automated WhatsApp chatbot flow that lists clinics, checks availability via Google Calendar freebusy API, collects client data (name, company), and creates Google Calendar events
 
 ## User Preferences
 
@@ -45,7 +47,7 @@ Preferred communication style: Simple, everyday language.
 - **Database**: PostgreSQL with Drizzle ORM
 - **Schema management**: `drizzle-kit push` for schema migrations (use `npm run db:push`)
 - **Connection**: node-postgres (pg) Pool, connection string from `DATABASE_URL` environment variable
-- **Key tables**: companies (tenants), users, contacts, queues, conversations, messages, chatbot_flows, quick_replies, appointments, google_integrations
+- **Key tables**: companies (tenants), users, contacts, queues, conversations, messages, chatbot_flows, quick_replies, appointments, clinics, calendar_links
 - **Enums**: user_role (admin/supervisor/atendente/leitura), conversation_status (aberto/aguardando/resolvido), message_type (texto/imagem/documento/audio/template)
 
 ### Multi-Tenancy

@@ -1,8 +1,8 @@
 import { db } from "./db";
 import { 
-  users, companies, contacts, queues, conversations, messages, chatbotFlows, appointments, googleIntegrations, quickReplies,
-  type User, type Company, type Contact, type Queue, type Conversation, type Message, type ChatbotFlow, type Appointment, type GoogleIntegration, type QuickReply,
-  type InsertUser, type InsertCompany, type InsertContact, type InsertQueue, type InsertChatbotFlow, type InsertAppointment, type InsertQuickReply
+  users, companies, contacts, queues, conversations, messages, chatbotFlows, appointments, googleIntegrations, quickReplies, clinics, calendarLinks,
+  type User, type Company, type Contact, type Queue, type Conversation, type Message, type ChatbotFlow, type Appointment, type GoogleIntegration, type QuickReply, type Clinic, type CalendarLink,
+  type InsertUser, type InsertCompany, type InsertContact, type InsertQueue, type InsertChatbotFlow, type InsertAppointment, type InsertQuickReply, type InsertClinic, type InsertCalendarLink
 } from "@shared/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 
@@ -53,6 +53,24 @@ export interface IStorage {
   createQuickReply(reply: InsertQuickReply): Promise<QuickReply>;
   updateQuickReply(id: number, data: Partial<InsertQuickReply>): Promise<QuickReply>;
   deleteQuickReply(id: number): Promise<void>;
+
+  // Clínicas
+  getClinics(companyId: number): Promise<Clinic[]>;
+  getClinic(id: number): Promise<Clinic | undefined>;
+  createClinic(clinic: InsertClinic): Promise<Clinic>;
+  updateClinic(id: number, data: Partial<InsertClinic>): Promise<Clinic>;
+  deleteClinic(id: number): Promise<void>;
+
+  // Vínculos Calendário
+  getCalendarLinks(companyId: number): Promise<(CalendarLink & { clinic?: Clinic })[]>;
+  createCalendarLink(link: InsertCalendarLink): Promise<CalendarLink>;
+  updateCalendarLink(id: number, data: Partial<InsertCalendarLink>): Promise<CalendarLink>;
+  deleteCalendarLink(id: number): Promise<void>;
+  getCalendarLinkByClinic(clinicId: number): Promise<CalendarLink | undefined>;
+
+  // Agendamentos
+  createAppointment(appointment: InsertAppointment): Promise<Appointment>;
+  getAppointments(companyId: number): Promise<Appointment[]>;
 
   // Dashboard Stats
   getDashboardStats(companyId: number): Promise<{ open: number, waiting: number, solved: number }>;
@@ -259,6 +277,76 @@ export class DatabaseStorage implements IStorage {
 
   async deleteQuickReply(id: number): Promise<void> {
     await db.delete(quickReplies).where(eq(quickReplies.id, id));
+  }
+
+  // === CLÍNICAS ===
+  async getClinics(companyId: number): Promise<Clinic[]> {
+    return db.select().from(clinics).where(eq(clinics.companyId, companyId));
+  }
+
+  async getClinic(id: number): Promise<Clinic | undefined> {
+    const [clinic] = await db.select().from(clinics).where(eq(clinics.id, id));
+    return clinic;
+  }
+
+  async createClinic(data: InsertClinic): Promise<Clinic> {
+    const [clinic] = await db.insert(clinics).values(data).returning();
+    return clinic;
+  }
+
+  async updateClinic(id: number, data: Partial<InsertClinic>): Promise<Clinic> {
+    const [clinic] = await db.update(clinics).set(data).where(eq(clinics.id, id)).returning();
+    return clinic;
+  }
+
+  async deleteClinic(id: number): Promise<void> {
+    await db.delete(calendarLinks).where(eq(calendarLinks.clinicId, id));
+    await db.delete(clinics).where(eq(clinics.id, id));
+  }
+
+  // === VÍNCULOS CALENDÁRIO ===
+  async getCalendarLinks(companyId: number): Promise<(CalendarLink & { clinic?: Clinic })[]> {
+    const results = await db.select({
+      link: calendarLinks,
+      clinic: clinics,
+    })
+    .from(calendarLinks)
+    .leftJoin(clinics, eq(calendarLinks.clinicId, clinics.id))
+    .where(eq(calendarLinks.companyId, companyId));
+
+    return results.map(r => ({
+      ...r.link,
+      clinic: r.clinic || undefined,
+    }));
+  }
+
+  async createCalendarLink(data: InsertCalendarLink): Promise<CalendarLink> {
+    const [link] = await db.insert(calendarLinks).values(data).returning();
+    return link;
+  }
+
+  async updateCalendarLink(id: number, data: Partial<InsertCalendarLink>): Promise<CalendarLink> {
+    const [link] = await db.update(calendarLinks).set(data).where(eq(calendarLinks.id, id)).returning();
+    return link;
+  }
+
+  async deleteCalendarLink(id: number): Promise<void> {
+    await db.delete(calendarLinks).where(eq(calendarLinks.id, id));
+  }
+
+  async getCalendarLinkByClinic(clinicId: number): Promise<CalendarLink | undefined> {
+    const [link] = await db.select().from(calendarLinks).where(eq(calendarLinks.clinicId, clinicId));
+    return link;
+  }
+
+  // === AGENDAMENTOS ===
+  async createAppointment(data: InsertAppointment): Promise<Appointment> {
+    const [appt] = await db.insert(appointments).values(data).returning();
+    return appt;
+  }
+
+  async getAppointments(companyId: number): Promise<Appointment[]> {
+    return db.select().from(appointments).where(eq(appointments.companyId, companyId)).orderBy(desc(appointments.startTime));
   }
 
   // === DASHBOARD ===
