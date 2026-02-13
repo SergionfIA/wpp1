@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useChatbots, useCreateChatbot, useUpdateChatbot, useDeleteChatbot } from "@/hooks/use-company";
-import { Plus, Bot, GitGraph, ArrowRight, Trash2 } from "lucide-react";
+import { Plus, Bot, GitGraph, ArrowRight, Trash2, FileDown } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -79,7 +79,16 @@ export default function Chatbots() {
           <p className="text-muted-foreground mt-1">Crie fluxos de conversa automatizados para seus clientes.</p>
         </div>
         
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button 
+            variant="outline" 
+            onClick={() => window.open("/api/guide/chatbot-pdf", "_blank")}
+            data-testid="button-download-guide"
+          >
+            <FileDown className="w-4 h-4 mr-2" />
+            Guia PDF
+          </Button>
+          <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
             <Button className="shadow-lg shadow-primary/25" data-testid="button-new-flow">
               <Plus className="w-4 h-4 mr-2" />
@@ -122,6 +131,7 @@ export default function Chatbots() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       {isLoading ? (

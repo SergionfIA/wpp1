@@ -341,6 +341,156 @@ export async function registerRoutes(
     res.json({ ...stats, activeAgents: 3 });
   });
 
+  app.get("/api/guide/chatbot-pdf", requireAuth, async (req, res) => {
+    const PDFDocument = (await import("pdfkit")).default;
+    const doc = new PDFDocument({ size: "A4", margin: 50 });
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", "attachment; filename=guia-chatbot-fluxos.pdf");
+    doc.pipe(res);
+
+    const primaryColor = "#2563eb";
+    const darkColor = "#1e293b";
+    const grayColor = "#64748b";
+
+    doc.rect(0, 0, doc.page.width, 120).fill(primaryColor);
+    doc.fillColor("#ffffff").fontSize(28).font("Helvetica-Bold")
+      .text("Guia do Construtor de Fluxos", 50, 35);
+    doc.fontSize(14).font("Helvetica")
+      .text("Como montar chatbots automatizados", 50, 72);
+
+    doc.fillColor(darkColor).fontSize(20).font("Helvetica-Bold")
+      .text("1. Introducao", 50, 150);
+    doc.fontSize(11).font("Helvetica").fillColor(grayColor)
+      .text("O Construtor de Fluxos permite criar chatbots visuais que respondem automaticamente as mensagens dos clientes no WhatsApp. Voce pode montar fluxos arrastando blocos (nos) e conectando-os para criar conversas interativas.", 50, 178, { width: 495, lineGap: 4 });
+
+    doc.fillColor(darkColor).fontSize(20).font("Helvetica-Bold")
+      .text("2. Tipos de Nos (Blocos)", 50, 250);
+
+    const nodeTypes = [
+      { name: "Mensagem", color: "#3b82f6", desc: "Envia uma mensagem de texto ao cliente. Use para saudacoes, informacoes e respostas." },
+      { name: "Menu", color: "#10b981", desc: "Exibe opcoes numeradas para o cliente escolher. Ex: 1. Suporte  2. Vendas  3. Financeiro" },
+      { name: "Condicao", color: "#f59e0b", desc: "Cria uma bifurcacao no fluxo baseada em uma regra. Ex: Se horario comercial, siga caminho A." },
+      { name: "Acao", color: "#8b5cf6", desc: "Executa uma acao automatica como transferir para fila, marcar tag ou agendar reuniao." },
+    ];
+
+    let yPos = 280;
+    nodeTypes.forEach((nt) => {
+      doc.rect(50, yPos, 8, 50).fill(nt.color);
+      doc.fillColor(darkColor).fontSize(13).font("Helvetica-Bold")
+        .text(nt.name, 68, yPos + 5);
+      doc.fillColor(grayColor).fontSize(10).font("Helvetica")
+        .text(nt.desc, 68, yPos + 22, { width: 475, lineGap: 3 });
+      yPos += 65;
+    });
+
+    doc.fillColor(darkColor).fontSize(20).font("Helvetica-Bold")
+      .text("3. Como Criar um Fluxo", 50, yPos + 15);
+
+    const steps = [
+      "Acesse o menu Chatbots na barra lateral.",
+      "Clique em \"Novo Fluxo\" e de um nome ao seu chatbot.",
+      "Defina a palavra-chave de ativacao (ex: \"oi\", \"menu\", \"ajuda\").",
+      "Clique em \"Editor\" para abrir o construtor visual.",
+      "Na barra lateral do editor, clique no tipo de no desejado para adiciona-lo.",
+      "Arraste os nos pela area de trabalho segurando o icone de arraste.",
+      "Clique no texto do no para editar seu conteudo.",
+      "Para conectar nos: clique no botao de conexao de um no, depois clique no no de destino.",
+      "Clique em \"Salvar Fluxo\" para guardar suas alteracoes.",
+    ];
+
+    yPos += 45;
+    steps.forEach((step, i) => {
+      doc.fillColor(primaryColor).fontSize(11).font("Helvetica-Bold")
+        .text(`${i + 1}.`, 50, yPos);
+      doc.fillColor(darkColor).fontSize(11).font("Helvetica")
+        .text(step, 70, yPos, { width: 475 });
+      yPos += 22;
+    });
+
+    doc.addPage();
+
+    doc.fillColor(darkColor).fontSize(20).font("Helvetica-Bold")
+      .text("4. Exemplo Pratico: Fluxo de Atendimento", 50, 50);
+
+    doc.fillColor(grayColor).fontSize(11).font("Helvetica")
+      .text("Veja abaixo um exemplo de fluxo completo de atendimento ao cliente:", 50, 78, { width: 495, lineGap: 4 });
+
+    const exampleSteps = [
+      { type: "Mensagem", content: "\"Ola! Bem-vindo ao nosso atendimento. Como posso ajudar?\"", color: "#3b82f6" },
+      { type: "Menu", content: "\"1. Suporte Tecnico\\n2. Financeiro\\n3. Vendas\\n4. Falar com atendente\"", color: "#10b981" },
+      { type: "Condicao", content: "\"Se opcao = 1 -> ir para Suporte\\nSe opcao = 2 -> ir para Financeiro\\nSe opcao = 4 -> Transferir\"", color: "#f59e0b" },
+      { type: "Acao", content: "\"Transferir conversa para a fila de Suporte Tecnico\"", color: "#8b5cf6" },
+      { type: "Mensagem", content: "\"Voce foi transferido para nossa equipe. Um atendente respondera em breve!\"", color: "#3b82f6" },
+    ];
+
+    yPos = 115;
+    exampleSteps.forEach((step, i) => {
+      doc.rect(70, yPos, 430, 48).lineWidth(1).strokeColor(step.color).stroke();
+      doc.rect(70, yPos, 6, 48).fill(step.color);
+      doc.fillColor(darkColor).fontSize(11).font("Helvetica-Bold")
+        .text(`Passo ${i + 1} - ${step.type}`, 86, yPos + 8);
+      doc.fillColor(grayColor).fontSize(10).font("Helvetica")
+        .text(step.content, 86, yPos + 24, { width: 400 });
+      if (i < exampleSteps.length - 1) {
+        doc.fillColor("#cbd5e1").fontSize(16).text("|", 283, yPos + 48);
+        doc.text("v", 282, yPos + 56);
+      }
+      yPos += 72;
+    });
+
+    doc.fillColor(darkColor).fontSize(20).font("Helvetica-Bold")
+      .text("5. Dicas Importantes", 50, yPos + 20);
+
+    const tips = [
+      "Sempre comece o fluxo com um no de Mensagem de boas-vindas.",
+      "Use nos de Menu para oferecer opcoes claras e numeradas ao cliente.",
+      "Conecte todos os nos - um no sem conexao nao sera executado.",
+      "Teste a palavra-chave de ativacao enviando mensagem no WhatsApp.",
+      "Use nos de Acao para transferir para filas ou atendentes humanos.",
+      "Voce pode ter multiplos fluxos com palavras-chave diferentes.",
+      "Ative/desative fluxos usando o botao de toggle na pagina de Chatbots.",
+      "Use Respostas Rapidas (/ no chat) para templates de mensagens frequentes.",
+    ];
+
+    yPos += 50;
+    tips.forEach((tip) => {
+      doc.fillColor(primaryColor).fontSize(10).font("Helvetica").text("\u2022", 55, yPos);
+      doc.fillColor(darkColor).fontSize(10).font("Helvetica")
+        .text(tip, 70, yPos, { width: 475 });
+      yPos += 20;
+    });
+
+    doc.fillColor(darkColor).fontSize(20).font("Helvetica-Bold")
+      .text("6. Respostas Rapidas (Tags)", 50, yPos + 20);
+
+    yPos += 50;
+    doc.fillColor(grayColor).fontSize(11).font("Helvetica")
+      .text("As Respostas Rapidas sao mensagens pre-definidas que voce pode usar durante o atendimento:", 50, yPos, { width: 495, lineGap: 4 });
+
+    yPos += 35;
+    const qrSteps = [
+      "Va em Configuracoes > Respostas Rapidas.",
+      "Clique em \"Nova Resposta\" e preencha titulo, atalho e mensagem.",
+      "Na Caixa de Entrada, clique no icone de raio ou digite \"/\" seguido do atalho.",
+      "Selecione a resposta desejada e ela sera inserida no campo de mensagem.",
+    ];
+
+    qrSteps.forEach((step, i) => {
+      doc.fillColor(primaryColor).fontSize(11).font("Helvetica-Bold")
+        .text(`${i + 1}.`, 50, yPos);
+      doc.fillColor(darkColor).fontSize(11).font("Helvetica")
+        .text(step, 70, yPos, { width: 475 });
+      yPos += 22;
+    });
+
+    doc.rect(0, doc.page.height - 50, doc.page.width, 50).fill("#f1f5f9");
+    doc.fillColor(grayColor).fontSize(9).font("Helvetica")
+      .text("Guia do Construtor de Fluxos - Gerado automaticamente pela plataforma", 50, doc.page.height - 35, { align: "center", width: 495 });
+
+    doc.end();
+  });
+
   await seed();
 
   return httpServer;
