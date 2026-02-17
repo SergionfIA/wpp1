@@ -1,6 +1,6 @@
-import { z } from 'zod';
-import { 
-  insertUserSchema, 
+import { z } from "zod";
+import {
+  insertUserSchema,
   insertCompanySchema,
   insertContactSchema,
   insertQueueSchema,
@@ -20,7 +20,7 @@ import {
   clinics,
   calendarLinks,
   appointments,
-} from './schema';
+} from "./schema";
 
 // Schemas de erro compartilhados
 export const errorSchemas = {
@@ -43,8 +43,8 @@ export const api = {
   // === AUTH & USUÁRIO ===
   auth: {
     login: {
-      method: 'POST' as const,
-      path: '/api/login' as const,
+      method: "POST" as const,
+      path: "/api/login" as const,
       input: z.object({
         username: z.string(),
         password: z.string(),
@@ -55,34 +55,34 @@ export const api = {
       },
     },
     logout: {
-      method: 'POST' as const,
-      path: '/api/logout' as const,
+      method: "POST" as const,
+      path: "/api/logout" as const,
       responses: {
         200: z.void(),
       },
     },
     me: {
-      method: 'GET' as const,
-      path: '/api/user' as const,
+      method: "GET" as const,
+      path: "/api/user" as const,
       responses: {
         200: z.custom<typeof users.$inferSelect>(),
         401: errorSchemas.unauthorized,
       },
     },
   },
-  
+
   // === EMPRESA ===
   company: {
     get: {
-      method: 'GET' as const,
-      path: '/api/company' as const,
+      method: "GET" as const,
+      path: "/api/company" as const,
       responses: {
         200: z.custom<typeof companies.$inferSelect>(),
       },
     },
     update: {
-      method: 'PATCH' as const,
-      path: '/api/company' as const,
+      method: "PATCH" as const,
+      path: "/api/company" as const,
       input: insertCompanySchema.partial(),
       responses: {
         200: z.custom<typeof companies.$inferSelect>(),
@@ -93,26 +93,28 @@ export const api = {
   // === USUÁRIOS (EQUIPE) ===
   users: {
     list: {
-      method: 'GET' as const,
-      path: '/api/users' as const,
+      method: "GET" as const,
+      path: "/api/users" as const,
       responses: {
         200: z.array(z.custom<typeof users.$inferSelect>()),
       },
     },
     create: {
-      method: 'POST' as const,
-      path: '/api/users' as const,
+      method: "POST" as const,
+      path: "/api/users" as const,
       input: insertUserSchema.omit({ companyId: true }),
       responses: {
         201: z.custom<typeof users.$inferSelect>(),
       },
     },
     update: {
-      method: 'PATCH' as const,
-      path: '/api/users/:id' as const,
+      method: "PATCH" as const,
+      path: "/api/users/:id" as const,
       input: z.object({
         name: z.string().optional(),
-        role: z.enum(["admin", "supervisor", "atendente", "leitura"]).optional(),
+        role: z
+          .enum(["admin", "supervisor", "atendente", "leitura"])
+          .optional(),
         password: z.string().optional(),
         active: z.boolean().optional(),
       }),
@@ -121,8 +123,8 @@ export const api = {
       },
     },
     delete: {
-      method: 'DELETE' as const,
-      path: '/api/users/:id' as const,
+      method: "DELETE" as const,
+      path: "/api/users/:id" as const,
       responses: {
         204: z.void(),
       },
@@ -132,15 +134,15 @@ export const api = {
   // === FILAS ===
   queues: {
     list: {
-      method: 'GET' as const,
-      path: '/api/queues' as const,
+      method: "GET" as const,
+      path: "/api/queues" as const,
       responses: {
         200: z.array(z.custom<typeof queues.$inferSelect>()),
       },
     },
     create: {
-      method: 'POST' as const,
-      path: '/api/queues' as const,
+      method: "POST" as const,
+      path: "/api/queues" as const,
       input: insertQueueSchema,
       responses: {
         201: z.custom<typeof queues.$inferSelect>(),
@@ -151,35 +153,43 @@ export const api = {
   // === CONVERSAS ===
   conversations: {
     list: {
-      method: 'GET' as const,
-      path: '/api/conversations' as const,
-      input: z.object({
-        status: z.enum(["aberto", "aguardando", "resolvido"]).optional(),
-        assignedToMe: z.string().optional(),
-        queueId: z.string().optional(),
-      }).optional(),
+      method: "GET" as const,
+      path: "/api/conversations" as const,
+      input: z
+        .object({
+          status: z.enum(["aberto", "aguardando", "resolvido"]).optional(),
+          assignedToMe: z.string().optional(),
+          queueId: z.string().optional(),
+        })
+        .optional(),
       responses: {
-        200: z.array(z.custom<typeof conversations.$inferSelect & { 
-          contact: typeof contacts.$inferSelect,
-          lastMessage?: typeof messages.$inferSelect,
-          unreadCount: number
-        }>()),
+        200: z.array(
+          z.custom<
+            typeof conversations.$inferSelect & {
+              contact: typeof contacts.$inferSelect;
+              lastMessage?: typeof messages.$inferSelect;
+              unreadCount: number;
+            }
+          >(),
+        ),
       },
     },
     get: {
-      method: 'GET' as const,
-      path: '/api/conversations/:id' as const,
+      method: "GET" as const,
+      path: "/api/conversations/:id" as const,
       responses: {
-        200: z.custom<typeof conversations.$inferSelect & {
-          contact: typeof contacts.$inferSelect,
-          messages: typeof messages.$inferSelect[]
-        }>(),
+        200: z.custom<
+          typeof conversations.$inferSelect & {
+            contact: typeof contacts.$inferSelect;
+            messages: (typeof messages.$inferSelect)[];
+          }
+        >(),
         404: errorSchemas.notFound,
       },
     },
     update: {
-      method: 'PATCH' as const,
-      path: '/api/conversations/:id' as const,
+      method: "PATCH" as const,
+      path: "/api/conversations/:id" as const,
       input: z.object({
         status: z.enum(["aberto", "aguardando", "resolvido"]).optional(),
         assignedToId: z.number().nullable().optional(),
@@ -194,8 +204,8 @@ export const api = {
   // === EXCLUIR CONVERSA ===
   conversationDelete: {
     delete: {
-      method: 'DELETE' as const,
-      path: '/api/conversations/:id' as const,
+      method: "DELETE" as const,
+      path: "/api/conversations/:id" as const,
       responses: {
         204: z.void(),
       },
@@ -205,11 +215,13 @@ export const api = {
   // === MENSAGENS ===
   messages: {
     create: {
-      method: 'POST' as const,
-      path: '/api/conversations/:conversationId/messages' as const,
+      method: "POST" as const,
+      path: "/api/conversations/:conversationId/messages" as const,
       input: z.object({
         content: z.string(),
-        type: z.enum(["texto", "imagem", "documento", "template"]).default("texto"),
+        type: z
+          .enum(["texto", "imagem", "documento", "template"])
+          .default("texto"),
       }),
       responses: {
         201: z.custom<typeof messages.$inferSelect>(),
@@ -220,31 +232,31 @@ export const api = {
   // === CHATBOT ===
   chatbots: {
     list: {
-      method: 'GET' as const,
-      path: '/api/chatbots' as const,
+      method: "GET" as const,
+      path: "/api/chatbots" as const,
       responses: {
         200: z.array(z.custom<typeof chatbotFlows.$inferSelect>()),
       },
     },
     create: {
-      method: 'POST' as const,
-      path: '/api/chatbots' as const,
+      method: "POST" as const,
+      path: "/api/chatbots" as const,
       input: insertChatbotFlowSchema.omit({ companyId: true }),
       responses: {
         201: z.custom<typeof chatbotFlows.$inferSelect>(),
       },
     },
     update: {
-      method: 'PATCH' as const,
-      path: '/api/chatbots/:id' as const,
+      method: "PATCH" as const,
+      path: "/api/chatbots/:id" as const,
       input: insertChatbotFlowSchema.omit({ companyId: true }).partial(),
       responses: {
         200: z.custom<typeof chatbotFlows.$inferSelect>(),
       },
     },
     delete: {
-      method: 'DELETE' as const,
-      path: '/api/chatbots/:id' as const,
+      method: "DELETE" as const,
+      path: "/api/chatbots/:id" as const,
       responses: {
         204: z.void(),
       },
@@ -254,31 +266,31 @@ export const api = {
   // === RESPOSTAS RÁPIDAS ===
   quickReplies: {
     list: {
-      method: 'GET' as const,
-      path: '/api/quick-replies' as const,
+      method: "GET" as const,
+      path: "/api/quick-replies" as const,
       responses: {
         200: z.array(z.custom<typeof quickReplies.$inferSelect>()),
       },
     },
     create: {
-      method: 'POST' as const,
-      path: '/api/quick-replies' as const,
+      method: "POST" as const,
+      path: "/api/quick-replies" as const,
       input: insertQuickReplySchema.omit({ companyId: true }),
       responses: {
         201: z.custom<typeof quickReplies.$inferSelect>(),
       },
     },
     update: {
-      method: 'PATCH' as const,
-      path: '/api/quick-replies/:id' as const,
+      method: "PATCH" as const,
+      path: "/api/quick-replies/:id" as const,
       input: insertQuickReplySchema.omit({ companyId: true }).partial(),
       responses: {
         200: z.custom<typeof quickReplies.$inferSelect>(),
       },
     },
     delete: {
-      method: 'DELETE' as const,
-      path: '/api/quick-replies/:id' as const,
+      method: "DELETE" as const,
+      path: "/api/quick-replies/:id" as const,
       responses: {
         204: z.void(),
       },
@@ -288,31 +300,31 @@ export const api = {
   // === CLÍNICAS ===
   clinics: {
     list: {
-      method: 'GET' as const,
-      path: '/api/clinics' as const,
+      method: "GET" as const,
+      path: "/api/clinics" as const,
       responses: {
         200: z.array(z.custom<typeof clinics.$inferSelect>()),
       },
     },
     create: {
-      method: 'POST' as const,
-      path: '/api/clinics' as const,
+      method: "POST" as const,
+      path: "/api/clinics" as const,
       input: insertClinicSchema.omit({ companyId: true }),
       responses: {
         201: z.custom<typeof clinics.$inferSelect>(),
       },
     },
     update: {
-      method: 'PATCH' as const,
-      path: '/api/clinics/:id' as const,
+      method: "PATCH" as const,
+      path: "/api/clinics/:id" as const,
       input: insertClinicSchema.omit({ companyId: true }).partial(),
       responses: {
         200: z.custom<typeof clinics.$inferSelect>(),
       },
     },
     delete: {
-      method: 'DELETE' as const,
-      path: '/api/clinics/:id' as const,
+      method: "DELETE" as const,
+      path: "/api/clinics/:id" as const,
       responses: {
         204: z.void(),
       },
@@ -322,48 +334,58 @@ export const api = {
   // === GOOGLE CALENDAR ===
   calendar: {
     listCalendars: {
-      method: 'GET' as const,
-      path: '/api/calendar/list' as const,
+      method: "GET" as const,
+      path: "/api/calendar/list" as const,
       responses: {
-        200: z.array(z.object({
-          id: z.string(),
-          summary: z.string(),
-          description: z.string(),
-          primary: z.boolean(),
-        })),
+        200: z.array(
+          z.object({
+            id: z.string(),
+            summary: z.string(),
+            description: z.string(),
+            primary: z.boolean(),
+          }),
+        ),
       },
     },
     links: {
-      method: 'GET' as const,
-      path: '/api/calendar/links' as const,
+      method: "GET" as const,
+      path: "/api/calendar/links" as const,
       responses: {
-        200: z.array(z.custom<typeof calendarLinks.$inferSelect & { clinic?: typeof clinics.$inferSelect }>()),
+        200: z.array(
+          z.custom<
+            typeof calendarLinks.$inferSelect & {
+              clinic?: typeof clinics.$inferSelect;
+            }
+          >(),
+        ),
       },
     },
     createLink: {
-      method: 'POST' as const,
-      path: '/api/calendar/links' as const,
+      method: "POST" as const,
+      path: "/api/calendar/links" as const,
       input: insertCalendarLinkSchema.omit({ companyId: true }),
       responses: {
         201: z.custom<typeof calendarLinks.$inferSelect>(),
       },
     },
     deleteLink: {
-      method: 'DELETE' as const,
-      path: '/api/calendar/links/:id' as const,
+      method: "DELETE" as const,
+      path: "/api/calendar/links/:id" as const,
       responses: {
         204: z.void(),
       },
     },
     availability: {
-      method: 'GET' as const,
-      path: '/api/calendar/availability/:clinicId' as const,
+      method: "GET" as const,
+      path: "/api/calendar/availability/:clinicId" as const,
       responses: {
-        200: z.array(z.object({
-          start: z.string(),
-          end: z.string(),
-          display: z.string(),
-        })),
+        200: z.array(
+          z.object({
+            start: z.string(),
+            end: z.string(),
+            display: z.string(),
+          }),
+        ),
       },
     },
   },
@@ -371,15 +393,15 @@ export const api = {
   // === AGENDAMENTOS ===
   appointments: {
     list: {
-      method: 'GET' as const,
-      path: '/api/appointments' as const,
+      method: "GET" as const,
+      path: "/api/appointments" as const,
       responses: {
         200: z.array(z.custom<typeof appointments.$inferSelect>()),
       },
     },
     create: {
-      method: 'POST' as const,
-      path: '/api/appointments' as const,
+      method: "POST" as const,
+      path: "/api/appointments" as const,
       input: z.object({
         clinicId: z.number(),
         contactName: z.string(),
@@ -397,8 +419,8 @@ export const api = {
   // === DASHBOARD ===
   dashboard: {
     stats: {
-      method: 'GET' as const,
-      path: '/api/dashboard/stats' as const,
+      method: "GET" as const,
+      path: "/api/dashboard/stats" as const,
       responses: {
         200: z.object({
           openConversations: z.number(),
@@ -408,10 +430,13 @@ export const api = {
         }),
       },
     },
-  }
+  },
 };
 
-export function buildUrl(path: string, params?: Record<string, string | number>): string {
+export function buildUrl(
+  path: string,
+  params?: Record<string, string | number>,
+): string {
   let url = path;
   if (params) {
     Object.entries(params).forEach(([key, value]) => {

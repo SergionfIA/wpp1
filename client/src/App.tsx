@@ -17,7 +17,13 @@ import Team from "@/pages/Team";
 import Settings from "@/pages/Settings";
 import Clinics from "@/pages/Clinics";
 
-function ProtectedRoute({ component: Component, path }: { component: React.ComponentType; path: string }) {
+function ProtectedRoute({
+  component: Component,
+  path,
+}: {
+  component: React.ComponentType;
+  path: string;
+}) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -43,7 +49,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/auth" component={Auth} />
-      
+
       {/* Protected Routes */}
       <Route path="/">
         <ProtectedRoute component={Dashboard} path="/" />

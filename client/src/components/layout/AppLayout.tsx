@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { 
-  MessageSquare, 
-  Users, 
-  Settings, 
-  Bot, 
-  LayoutDashboard, 
+import {
+  MessageSquare,
+  Users,
+  Settings,
+  Bot,
+  LayoutDashboard,
   LogOut,
   Menu,
   X,
   Bell,
-  Building2
+  Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,12 +38,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const navigation = [
-    { name: 'Painel', href: '/', icon: LayoutDashboard },
-    { name: 'Atendimento', href: '/inbox', icon: MessageSquare },
-    { name: 'Chatbots', href: '/chatbots', icon: Bot },
-    { name: 'Clinicas', href: '/clinics', icon: Building2 },
-    { name: 'Equipe', href: '/team', icon: Users },
-    { name: 'Configuracoes', href: '/settings', icon: Settings },
+    { name: "Painel", href: "/", icon: LayoutDashboard },
+    { name: "Atendimento", href: "/inbox", icon: MessageSquare },
+    { name: "Chatbots", href: "/chatbots", icon: Bot },
+    { name: "Clinicas", href: "/clinics", icon: Building2 },
+    { name: "Equipe", href: "/team", icon: Users },
+    { name: "Configuracoes", href: "/settings", icon: Settings },
   ];
 
   const NavContent = () => (
@@ -52,25 +52,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg">
           W
         </div>
-        <span className="font-display font-bold text-xl tracking-tight">WABA Manager</span>
+        <span className="font-display font-bold text-xl tracking-tight">
+          WABA Manager
+        </span>
       </div>
-      
+
       <div className="flex-1 px-4 space-y-1">
         {navigation.map((item) => {
           const isActive = location === item.href;
           return (
             <Link key={item.name} href={item.href}>
               <div
-                data-testid={`nav-${item.href.replace('/', '') || 'home'}`}
+                data-testid={`nav-${item.href.replace("/", "") || "home"}`}
                 className={`
                   flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer
-                  ${isActive 
-                    ? 'bg-primary/10 text-primary' 
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ${
+                    isActive
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }
                 `}
               >
-                <item.icon className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                <item.icon
+                  className={`w-5 h-5 ${isActive ? "text-primary" : "text-muted-foreground"}`}
+                />
                 {item.name}
               </div>
             </Link>
@@ -87,9 +92,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">{user?.name}</p>
-            <p className="text-xs text-muted-foreground truncate">{ROLE_LABELS[user?.role || ""] || user?.role}</p>
+            <p className="text-xs text-muted-foreground truncate">
+              {ROLE_LABELS[user?.role || ""] || user?.role}
+            </p>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => logout()} data-testid="button-logout">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+            onClick={() => logout()}
+            data-testid="button-logout"
+          >
             <LogOut className="w-4 h-4" />
           </Button>
         </div>
@@ -106,13 +119,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         <header className="lg:hidden h-16 border-b border-border bg-card flex items-center px-4 justify-between sticky top-0 z-20">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold">W</div>
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold">
+              W
+            </div>
             <span className="font-display font-bold text-lg">WABA</span>
           </div>
-          
+
           <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                data-testid="button-mobile-menu"
+              >
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>

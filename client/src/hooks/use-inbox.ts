@@ -3,18 +3,24 @@ import { api, buildUrl } from "@shared/routes";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 
-type ListConversationsParams = z.infer<NonNullable<typeof api.conversations.list.input>>;
+type ListConversationsParams = z.infer<
+  NonNullable<typeof api.conversations.list.input>
+>;
 type CreateMessageInput = z.infer<typeof api.messages.create.input>;
 type UpdateConversationInput = z.infer<typeof api.conversations.update.input>;
 
 export function useConversations(params?: ListConversationsParams) {
-  const queryString = params ? '?' + new URLSearchParams(params as Record<string, string>).toString() : '';
+  const queryString = params
+    ? "?" + new URLSearchParams(params as Record<string, string>).toString()
+    : "";
   const queryKey = [api.conversations.list.path, JSON.stringify(params)];
 
   return useQuery({
     queryKey,
     queryFn: async () => {
-      const res = await fetch(api.conversations.list.path + queryString, { credentials: "include" });
+      const res = await fetch(api.conversations.list.path + queryString, {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error("Falha ao buscar conversas");
       return api.conversations.list.responses[200].parse(await res.json());
     },
@@ -54,11 +60,19 @@ export function useSendMessage(conversationId: number) {
       return api.messages.create.responses[201].parse(await res.json());
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [api.conversations.get.path, conversationId] });
-      queryClient.invalidateQueries({ queryKey: [api.conversations.list.path] });
+      queryClient.invalidateQueries({
+        queryKey: [api.conversations.get.path, conversationId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [api.conversations.list.path],
+      });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Não foi possível enviar a mensagem", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Não foi possível enviar a mensagem",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -69,20 +83,26 @@ export function useDeleteConversation() {
 
   return useMutation({
     mutationFn: async (id: number) => {
-      const url = buildUrl('/api/conversations/:id', { id });
+      const url = buildUrl("/api/conversations/:id", { id });
       const res = await fetch(url, {
-        method: 'DELETE',
+        method: "DELETE",
         credentials: "include",
       });
       if (!res.ok) throw new Error("Falha ao excluir conversa");
     },
     onSuccess: (_data, id) => {
-      queryClient.invalidateQueries({ queryKey: [api.conversations.list.path] });
+      queryClient.invalidateQueries({
+        queryKey: [api.conversations.list.path],
+      });
       queryClient.removeQueries({ queryKey: [api.conversations.get.path, id] });
       toast({ title: "Sucesso", description: "Conversa excluída" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao excluir conversa", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao excluir conversa",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -104,12 +124,23 @@ export function useUpdateConversation(id: number) {
       return api.conversations.update.responses[200].parse(await res.json());
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [api.conversations.get.path, id] });
-      queryClient.invalidateQueries({ queryKey: [api.conversations.list.path] });
-      toast({ title: "Atualizado", description: "Conversa atualizada com sucesso" });
+      queryClient.invalidateQueries({
+        queryKey: [api.conversations.get.path, id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [api.conversations.list.path],
+      });
+      toast({
+        title: "Atualizado",
+        description: "Conversa atualizada com sucesso",
+      });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha na atualização", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha na atualização",
+        variant: "destructive",
+      });
     },
   });
 }

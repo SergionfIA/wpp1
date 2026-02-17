@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { useUsers, useCreateUser, useUpdateUser, useDeleteUser } from "@/hooks/use-company";
+import {
+  useUsers,
+  useCreateUser,
+  useUpdateUser,
+  useDeleteUser,
+} from "@/hooks/use-company";
 import { UserPlus, Search, Shield, Pencil, Trash2 } from "lucide-react";
 import {
   Table,
@@ -89,12 +94,22 @@ export default function Team() {
     createUser(formData, {
       onSuccess: () => {
         setIsOpen(false);
-        setFormData({ name: "", username: "", password: "", role: "atendente" });
+        setFormData({
+          name: "",
+          username: "",
+          password: "",
+          role: "atendente",
+        });
       },
     });
   };
 
-  const handleOpenEdit = (user: { id: number; name: string; role: string; active: boolean }) => {
+  const handleOpenEdit = (user: {
+    id: number;
+    name: string;
+    role: string;
+    active: boolean;
+  }) => {
     setEditingUserId(user.id);
     setEditFormData({
       name: user.name,
@@ -107,7 +122,12 @@ export default function Team() {
 
   const handleUpdate = () => {
     if (!editingUserId || !editFormData.name) return;
-    const data: { name: string; role: RoleType; active: boolean; password?: string } = {
+    const data: {
+      name: string;
+      role: RoleType;
+      active: boolean;
+      password?: string;
+    } = {
       name: editFormData.name,
       role: editFormData.role,
       active: editFormData.active,
@@ -122,7 +142,7 @@ export default function Team() {
           setEditDialogOpen(false);
           setEditingUserId(null);
         },
-      }
+      },
     );
   };
 
@@ -144,13 +164,23 @@ export default function Team() {
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight" data-testid="text-team-title">Gestao de Equipe</h1>
-          <p className="text-muted-foreground mt-1">Gerencie usuarios, funcoes e permissoes de acesso.</p>
+          <h1
+            className="text-3xl font-display font-bold tracking-tight"
+            data-testid="text-team-title"
+          >
+            Gestao de Equipe
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Gerencie usuarios, funcoes e permissoes de acesso.
+          </p>
         </div>
 
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
-            <Button className="shadow-lg shadow-primary/25" data-testid="button-add-user">
+            <Button
+              className="shadow-lg shadow-primary/25"
+              data-testid="button-add-user"
+            >
               <UserPlus className="w-4 h-4 mr-2" />
               Adicionar Usuario
             </Button>
@@ -169,7 +199,9 @@ export default function Team() {
                   id="name"
                   data-testid="input-user-name"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -179,14 +211,18 @@ export default function Team() {
                     id="username"
                     data-testid="input-user-username"
                     value={formData.username}
-                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, username: e.target.value })
+                    }
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="role">Funcao</Label>
                   <Select
                     value={formData.role}
-                    onValueChange={(v: any) => setFormData({ ...formData, role: v })}
+                    onValueChange={(v: any) =>
+                      setFormData({ ...formData, role: v })
+                    }
                   >
                     <SelectTrigger data-testid="select-user-role">
                       <SelectValue placeholder="Selecionar funcao" />
@@ -207,12 +243,18 @@ export default function Team() {
                   data-testid="input-user-password"
                   type="password"
                   value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, password: e.target.value })
+                  }
                 />
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={handleCreate} disabled={isCreating} data-testid="button-create-user">
+              <Button
+                onClick={handleCreate}
+                disabled={isCreating}
+                data-testid="button-create-user"
+              >
                 {isCreating ? "Criando..." : "Criar Conta"}
               </Button>
             </DialogFooter>
@@ -246,7 +288,9 @@ export default function Team() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-8">Carregando usuarios...</TableCell>
+                <TableCell colSpan={4} className="text-center py-8">
+                  Carregando usuarios...
+                </TableCell>
               </TableRow>
             ) : filteredUsers && filteredUsers.length > 0 ? (
               filteredUsers.map((user) => (
@@ -254,23 +298,44 @@ export default function Team() {
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8">
-                        <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                        <AvatarFallback>
+                          {user.name.slice(0, 2).toUpperCase()}
+                        </AvatarFallback>
                       </Avatar>
                       <div>
-                        <div className="font-medium" data-testid={`text-user-name-${user.id}`}>{user.name}</div>
-                        <div className="text-xs text-muted-foreground" data-testid={`text-user-username-${user.id}`}>{user.username}</div>
+                        <div
+                          className="font-medium"
+                          data-testid={`text-user-name-${user.id}`}
+                        >
+                          {user.name}
+                        </div>
+                        <div
+                          className="text-xs text-muted-foreground"
+                          data-testid={`text-user-username-${user.id}`}
+                        >
+                          {user.username}
+                        </div>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="font-normal gap-1 pl-2" data-testid={`badge-user-role-${user.id}`}>
+                    <Badge
+                      variant="outline"
+                      className="font-normal gap-1 pl-2"
+                      data-testid={`badge-user-role-${user.id}`}
+                    >
                       <Shield className="w-3 h-3 text-muted-foreground" />
                       {ROLE_LABELS[user.role] || user.role}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2" data-testid={`status-user-${user.id}`}>
-                      <div className={`w-2 h-2 rounded-full ${user.active ? "bg-green-500" : "bg-red-500"}`} />
+                    <div
+                      className="flex items-center gap-2"
+                      data-testid={`status-user-${user.id}`}
+                    >
+                      <div
+                        className={`w-2 h-2 rounded-full ${user.active ? "bg-green-500" : "bg-red-500"}`}
+                      />
                       <span className="text-sm text-muted-foreground">
                         {user.active ? "Ativo" : "Inativo"}
                       </span>
@@ -300,13 +365,19 @@ export default function Team() {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Confirmar exclusao</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              Confirmar exclusao
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              Tem certeza que deseja excluir o usuario <strong>{user.name}</strong>? Esta acao nao pode ser desfeita.
+                              Tem certeza que deseja excluir o usuario{" "}
+                              <strong>{user.name}</strong>? Esta acao nao pode
+                              ser desfeita.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel data-testid={`button-cancel-delete-${user.id}`}>
+                            <AlertDialogCancel
+                              data-testid={`button-cancel-delete-${user.id}`}
+                            >
                               Cancelar
                             </AlertDialogCancel>
                             <AlertDialogAction
@@ -314,7 +385,9 @@ export default function Team() {
                               onClick={() => handleDelete(user.id)}
                               disabled={isDeleting}
                             >
-                              {isDeleting ? "Excluindo..." : "Confirmar Exclusao"}
+                              {isDeleting
+                                ? "Excluindo..."
+                                : "Confirmar Exclusao"}
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -325,7 +398,10 @@ export default function Team() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                <TableCell
+                  colSpan={4}
+                  className="text-center py-8 text-muted-foreground"
+                >
                   Nenhum usuario encontrado.
                 </TableCell>
               </TableRow>
@@ -349,14 +425,18 @@ export default function Team() {
                 id="edit-name"
                 data-testid="input-edit-user-name"
                 value={editFormData.name}
-                onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                onChange={(e) =>
+                  setEditFormData({ ...editFormData, name: e.target.value })
+                }
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-role">Funcao</Label>
               <Select
                 value={editFormData.role}
-                onValueChange={(v: any) => setEditFormData({ ...editFormData, role: v })}
+                onValueChange={(v: any) =>
+                  setEditFormData({ ...editFormData, role: v })
+                }
               >
                 <SelectTrigger data-testid="select-edit-user-role">
                   <SelectValue placeholder="Selecionar funcao" />
@@ -370,14 +450,18 @@ export default function Team() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-password">Senha (deixe vazio para manter a atual)</Label>
+              <Label htmlFor="edit-password">
+                Senha (deixe vazio para manter a atual)
+              </Label>
               <Input
                 id="edit-password"
                 data-testid="input-edit-user-password"
                 type="password"
                 placeholder="Nova senha (opcional)"
                 value={editFormData.password}
-                onChange={(e) => setEditFormData({ ...editFormData, password: e.target.value })}
+                onChange={(e) =>
+                  setEditFormData({ ...editFormData, password: e.target.value })
+                }
               />
             </div>
             <div className="flex items-center justify-between gap-4">
@@ -390,7 +474,9 @@ export default function Team() {
                   id="edit-active"
                   data-testid="switch-edit-user-active"
                   checked={editFormData.active}
-                  onCheckedChange={(checked) => setEditFormData({ ...editFormData, active: checked })}
+                  onCheckedChange={(checked) =>
+                    setEditFormData({ ...editFormData, active: checked })
+                  }
                 />
               </div>
             </div>

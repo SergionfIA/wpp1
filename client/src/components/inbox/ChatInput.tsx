@@ -23,7 +23,8 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const { data: quickReplies } = useQuickReplies();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const slashFilter = slashMode && content.startsWith("/") ? content.slice(1).toLowerCase() : "";
+  const slashFilter =
+    slashMode && content.startsWith("/") ? content.slice(1).toLowerCase() : "";
 
   const filteredReplies = useMemo(() => {
     if (!quickReplies) return [];
@@ -33,7 +34,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
       (r) =>
         r.title.toLowerCase().includes(slashFilter) ||
         r.shortcut?.toLowerCase().includes(slashFilter) ||
-        r.content.toLowerCase().includes(slashFilter)
+        r.content.toLowerCase().includes(slashFilter),
     );
   }, [quickReplies, slashMode, slashFilter]);
 
@@ -84,21 +85,30 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
     setQuickReplyOpen(!quickReplyOpen);
   };
 
-  const replyList = slashMode ? filteredReplies : (quickReplies || []);
+  const replyList = slashMode ? filteredReplies : quickReplies || [];
 
   return (
     <div className="p-4 border-t border-border bg-card/50 backdrop-blur-sm">
       <div className="flex gap-2 items-end max-w-4xl mx-auto">
-        <Button variant="ghost" size="icon" className="text-muted-foreground shrink-0" disabled={disabled} data-testid="button-attachment">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-muted-foreground shrink-0"
+          disabled={disabled}
+          data-testid="button-attachment"
+        >
           <Paperclip className="w-5 h-5" />
         </Button>
 
-        <Popover open={quickReplyOpen} onOpenChange={(open) => {
-          if (!open) {
-            setQuickReplyOpen(false);
-            setSlashMode(false);
-          }
-        }}>
+        <Popover
+          open={quickReplyOpen}
+          onOpenChange={(open) => {
+            if (!open) {
+              setQuickReplyOpen(false);
+              setSlashMode(false);
+            }
+          }}
+        >
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
@@ -118,7 +128,11 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
                 <p className="text-sm font-medium">Respostas Rápidas</p>
               </div>
               <p className="text-[10px] text-muted-foreground mt-1">
-                Clique para inserir ou digite <Badge variant="secondary" className="text-[10px] px-1 py-0">/atalho</Badge> no chat
+                Clique para inserir ou digite{" "}
+                <Badge variant="secondary" className="text-[10px] px-1 py-0">
+                  /atalho
+                </Badge>{" "}
+                no chat
               </p>
             </div>
             <ScrollArea className="max-h-64">
@@ -126,8 +140,8 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
                 <div className="p-6 text-center text-muted-foreground flex flex-col items-center">
                   <Zap className="w-8 h-8 mb-2 opacity-20" />
                   <p className="text-xs">
-                    {slashMode 
-                      ? "Nenhuma resposta encontrada para este filtro." 
+                    {slashMode
+                      ? "Nenhuma resposta encontrada para este filtro."
                       : "Nenhuma resposta rápida cadastrada."}
                   </p>
                   {!slashMode && (
@@ -146,14 +160,21 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
                       data-testid={`quick-reply-${reply.id}`}
                     >
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="font-medium text-foreground text-sm">{reply.title}</span>
+                        <span className="font-medium text-foreground text-sm">
+                          {reply.title}
+                        </span>
                         {reply.shortcut && (
-                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-mono">
+                          <Badge
+                            variant="secondary"
+                            className="text-[10px] px-1.5 py-0 font-mono"
+                          >
                             /{reply.shortcut}
                           </Badge>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2">{reply.content}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        {reply.content}
+                      </p>
                     </button>
                   ))}
                 </div>
@@ -161,7 +182,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
             </ScrollArea>
           </PopoverContent>
         </Popover>
-        
+
         <div className="flex-1 relative">
           <Textarea
             ref={textareaRef}
@@ -174,9 +195,9 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
             rows={1}
             disabled={disabled}
           />
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             className="absolute right-1 bottom-1 text-muted-foreground"
             disabled={disabled}
             data-testid="button-emoji"
@@ -185,9 +206,9 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           </Button>
         </div>
 
-        <Button 
+        <Button
           data-testid="button-send-message"
-          onClick={handleSend} 
+          onClick={handleSend}
           disabled={!content.trim() || disabled}
           className="shrink-0 rounded-xl shadow-lg shadow-primary/20"
           size="icon"

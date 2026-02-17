@@ -34,10 +34,17 @@ export function useUpdateCompany() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.company.get.path] });
-      toast({ title: "Salvo", description: "Configurações da empresa atualizadas" });
+      toast({
+        title: "Salvo",
+        description: "Configurações da empresa atualizadas",
+      });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao atualizar configurações", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao atualizar configurações",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -77,7 +84,11 @@ export function useCreateUser() {
       toast({ title: "Sucesso", description: "Membro da equipe adicionado" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao adicionar usuário", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao adicionar usuário",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -102,7 +113,11 @@ export function useUpdateUser() {
       toast({ title: "Sucesso", description: "Usuário atualizado" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao atualizar usuário", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao atualizar usuário",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -124,7 +139,11 @@ export function useDeleteUser() {
       toast({ title: "Sucesso", description: "Usuário removido" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao remover usuário", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao remover usuário",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -134,7 +153,9 @@ export function useChatbots() {
   return useQuery({
     queryKey: [api.chatbots.list.path],
     queryFn: async () => {
-      const res = await fetch(api.chatbots.list.path, { credentials: "include" });
+      const res = await fetch(api.chatbots.list.path, {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error("Falha ao buscar chatbots");
       return api.chatbots.list.responses[200].parse(await res.json());
     },
@@ -163,7 +184,11 @@ export function useCreateChatbot() {
       toast({ title: "Sucesso", description: "Fluxo de chatbot criado" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao criar fluxo de chatbot", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao criar fluxo de chatbot",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -173,7 +198,13 @@ export function useUpdateChatbot() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: Partial<CreateChatbotInput> }) => {
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: Partial<CreateChatbotInput>;
+    }) => {
       const res = await fetch(buildUrl(api.chatbots.update.path, { id }), {
         method: api.chatbots.update.method,
         headers: { "Content-Type": "application/json" },
@@ -188,7 +219,11 @@ export function useUpdateChatbot() {
       toast({ title: "Sucesso", description: "Fluxo de chatbot atualizado" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao atualizar fluxo", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao atualizar fluxo",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -210,7 +245,11 @@ export function useDeleteChatbot() {
       toast({ title: "Sucesso", description: "Fluxo de chatbot excluído" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao excluir fluxo", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao excluir fluxo",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -220,7 +259,9 @@ export function useQuickReplies() {
   return useQuery({
     queryKey: [api.quickReplies.list.path],
     queryFn: async () => {
-      const res = await fetch(api.quickReplies.list.path, { credentials: "include" });
+      const res = await fetch(api.quickReplies.list.path, {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error("Falha ao buscar respostas rápidas");
       return api.quickReplies.list.responses[200].parse(await res.json());
     },
@@ -249,7 +290,11 @@ export function useCreateQuickReply() {
       toast({ title: "Sucesso", description: "Resposta rápida criada" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao criar resposta rápida", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao criar resposta rápida",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -271,7 +316,11 @@ export function useDeleteQuickReply() {
       toast({ title: "Sucesso", description: "Resposta rápida excluída" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao excluir resposta rápida", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao excluir resposta rápida",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -281,7 +330,9 @@ export function useClinics() {
   return useQuery({
     queryKey: [api.clinics.list.path],
     queryFn: async () => {
-      const res = await fetch(api.clinics.list.path, { credentials: "include" });
+      const res = await fetch(api.clinics.list.path, {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error("Falha ao buscar clinicas");
       return api.clinics.list.responses[200].parse(await res.json());
     },
@@ -310,7 +361,11 @@ export function useCreateClinic() {
       toast({ title: "Sucesso", description: "Clinica cadastrada" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao criar clinica", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao criar clinica",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -320,7 +375,13 @@ export function useUpdateClinic() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: Partial<CreateClinicInput> }) => {
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: Partial<CreateClinicInput>;
+    }) => {
       const res = await fetch(buildUrl(api.clinics.update.path, { id }), {
         method: api.clinics.update.method,
         headers: { "Content-Type": "application/json" },
@@ -335,7 +396,11 @@ export function useUpdateClinic() {
       toast({ title: "Sucesso", description: "Clinica atualizada" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao atualizar clinica", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao atualizar clinica",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -357,7 +422,11 @@ export function useDeleteClinic() {
       toast({ title: "Sucesso", description: "Clinica excluida" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao excluir clinica", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao excluir clinica",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -367,7 +436,9 @@ export function useGoogleCalendars() {
   return useQuery({
     queryKey: [api.calendar.listCalendars.path],
     queryFn: async () => {
-      const res = await fetch(api.calendar.listCalendars.path, { credentials: "include" });
+      const res = await fetch(api.calendar.listCalendars.path, {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error("Falha ao listar calendarios");
       return api.calendar.listCalendars.responses[200].parse(await res.json());
     },
@@ -379,7 +450,9 @@ export function useCalendarLinks() {
   return useQuery({
     queryKey: [api.calendar.links.path],
     queryFn: async () => {
-      const res = await fetch(api.calendar.links.path, { credentials: "include" });
+      const res = await fetch(api.calendar.links.path, {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error("Falha ao buscar vinculos");
       return api.calendar.links.responses[200].parse(await res.json());
     },
@@ -405,10 +478,17 @@ export function useCreateCalendarLink() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.calendar.links.path] });
-      toast({ title: "Sucesso", description: "Calendario vinculado a clinica" });
+      toast({
+        title: "Sucesso",
+        description: "Calendario vinculado a clinica",
+      });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao vincular calendario", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao vincular calendario",
+        variant: "destructive",
+      });
     },
   });
 }
@@ -430,7 +510,11 @@ export function useDeleteCalendarLink() {
       toast({ title: "Sucesso", description: "Vinculo removido" });
     },
     onError: () => {
-      toast({ title: "Erro", description: "Falha ao desvincular", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: "Falha ao desvincular",
+        variant: "destructive",
+      });
     },
   });
 }

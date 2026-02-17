@@ -1,6 +1,19 @@
 import { useState } from "react";
-import { useClinics, useCreateClinic, useUpdateClinic, useDeleteClinic } from "@/hooks/use-company";
-import { Plus, Search, Pencil, Trash2, Clock, MapPin, Building2 } from "lucide-react";
+import {
+  useClinics,
+  useCreateClinic,
+  useUpdateClinic,
+  useDeleteClinic,
+} from "@/hooks/use-company";
+import {
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  Clock,
+  MapPin,
+  Building2,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -69,10 +82,12 @@ export default function Clinics() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<ClinicFormData>(defaultFormData);
 
-  const filtered = clinics?.filter(c =>
-    c.name.toLowerCase().includes(search.toLowerCase()) ||
-    (c.address || "").toLowerCase().includes(search.toLowerCase())
-  ) || [];
+  const filtered =
+    clinics?.filter(
+      (c) =>
+        c.name.toLowerCase().includes(search.toLowerCase()) ||
+        (c.address || "").toLowerCase().includes(search.toLowerCase()),
+    ) || [];
 
   function openCreate() {
     setEditingId(null);
@@ -97,9 +112,12 @@ export default function Clinics() {
 
   function handleSubmit() {
     if (editingId) {
-      updateClinic({ id: editingId, data: formData }, {
-        onSuccess: () => setDialogOpen(false),
-      });
+      updateClinic(
+        { id: editingId, data: formData },
+        {
+          onSuccess: () => setDialogOpen(false),
+        },
+      );
     } else {
       createClinic(formData as any, {
         onSuccess: () => setDialogOpen(false),
@@ -115,7 +133,9 @@ export default function Clinics() {
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold" data-testid="text-clinics-title">Clinicas</h1>
+          <h1 className="text-2xl font-bold" data-testid="text-clinics-title">
+            Clinicas
+          </h1>
           <p className="text-sm text-muted-foreground mt-1">
             Gerencie as clinicas e seus horarios de atendimento
           </p>
@@ -143,13 +163,17 @@ export default function Clinics() {
         <CardContent>
           {isLoading ? (
             <div className="space-y-3">
-              {[1,2,3].map(i => <Skeleton key={i} className="h-16 w-full" />)}
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-16 w-full" />
+              ))}
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <Building2 className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p className="font-medium">Nenhuma clinica encontrada</p>
-              <p className="text-sm mt-1">Cadastre a primeira clinica para comecar</p>
+              <p className="text-sm mt-1">
+                Cadastre a primeira clinica para comecar
+              </p>
             </div>
           ) : (
             <Table>
@@ -166,7 +190,10 @@ export default function Clinics() {
               </TableHeader>
               <TableBody>
                 {filtered.map((clinic) => (
-                  <TableRow key={clinic.id} data-testid={`row-clinic-${clinic.id}`}>
+                  <TableRow
+                    key={clinic.id}
+                    data-testid={`row-clinic-${clinic.id}`}
+                  >
                     <TableCell className="font-medium">{clinic.name}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -177,7 +204,9 @@ export default function Clinics() {
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-                        <span className="text-sm">{clinic.startTime} - {clinic.endTime}</span>
+                        <span className="text-sm">
+                          {clinic.startTime} - {clinic.endTime}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell className="text-sm">
@@ -185,7 +214,9 @@ export default function Clinics() {
                         ? `${clinic.breakStartTime} - ${clinic.breakEndTime}`
                         : "-"}
                     </TableCell>
-                    <TableCell className="text-sm">{clinic.slotDurationMinutes || 30} min</TableCell>
+                    <TableCell className="text-sm">
+                      {clinic.slotDurationMinutes || 30} min
+                    </TableCell>
                     <TableCell>
                       <Badge variant={clinic.active ? "default" : "secondary"}>
                         {clinic.active ? "Ativa" : "Inativa"}
@@ -198,25 +229,40 @@ export default function Clinics() {
                           onCheckedChange={() => toggleActive(clinic)}
                           data-testid={`switch-clinic-active-${clinic.id}`}
                         />
-                        <Button variant="ghost" size="icon" onClick={() => openEdit(clinic)} data-testid={`button-edit-clinic-${clinic.id}`}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => openEdit(clinic)}
+                          data-testid={`button-edit-clinic-${clinic.id}`}
+                        >
                           <Pencil className="w-4 h-4" />
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" data-testid={`button-delete-clinic-${clinic.id}`}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              data-testid={`button-delete-clinic-${clinic.id}`}
+                            >
                               <Trash2 className="w-4 h-4 text-destructive" />
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Excluir Clinica</AlertDialogTitle>
+                              <AlertDialogTitle>
+                                Excluir Clinica
+                              </AlertDialogTitle>
                               <AlertDialogDescription>
-                                Tem certeza que deseja excluir "{clinic.name}"? Esta acao nao pode ser desfeita.
+                                Tem certeza que deseja excluir "{clinic.name}"?
+                                Esta acao nao pode ser desfeita.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => deleteClinic(clinic.id)} data-testid={`button-confirm-delete-clinic-${clinic.id}`}>
+                              <AlertDialogAction
+                                onClick={() => deleteClinic(clinic.id)}
+                                data-testid={`button-confirm-delete-clinic-${clinic.id}`}
+                              >
                                 Excluir
                               </AlertDialogAction>
                             </AlertDialogFooter>
@@ -235,9 +281,13 @@ export default function Clinics() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingId ? "Editar Clinica" : "Nova Clinica"}</DialogTitle>
+            <DialogTitle>
+              {editingId ? "Editar Clinica" : "Nova Clinica"}
+            </DialogTitle>
             <DialogDescription>
-              {editingId ? "Atualize os dados da clinica" : "Preencha os dados para cadastrar uma nova clinica"}
+              {editingId
+                ? "Atualize os dados da clinica"
+                : "Preencha os dados para cadastrar uma nova clinica"}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
@@ -246,7 +296,9 @@ export default function Clinics() {
               <Input
                 id="clinic-name"
                 value={formData.name}
-                onChange={e => setFormData(f => ({ ...f, name: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((f) => ({ ...f, name: e.target.value }))
+                }
                 placeholder="Nome da clinica"
                 data-testid="input-clinic-name"
               />
@@ -256,7 +308,9 @@ export default function Clinics() {
               <Input
                 id="clinic-address"
                 value={formData.address}
-                onChange={e => setFormData(f => ({ ...f, address: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((f) => ({ ...f, address: e.target.value }))
+                }
                 placeholder="Endereco completo"
                 data-testid="input-clinic-address"
               />
@@ -268,7 +322,9 @@ export default function Clinics() {
                   id="clinic-start"
                   type="time"
                   value={formData.startTime}
-                  onChange={e => setFormData(f => ({ ...f, startTime: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((f) => ({ ...f, startTime: e.target.value }))
+                  }
                   data-testid="input-clinic-start-time"
                 />
               </div>
@@ -278,7 +334,9 @@ export default function Clinics() {
                   id="clinic-end"
                   type="time"
                   value={formData.endTime}
-                  onChange={e => setFormData(f => ({ ...f, endTime: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((f) => ({ ...f, endTime: e.target.value }))
+                  }
                   data-testid="input-clinic-end-time"
                 />
               </div>
@@ -290,7 +348,12 @@ export default function Clinics() {
                   id="clinic-break-start"
                   type="time"
                   value={formData.breakStartTime}
-                  onChange={e => setFormData(f => ({ ...f, breakStartTime: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((f) => ({
+                      ...f,
+                      breakStartTime: e.target.value,
+                    }))
+                  }
                   data-testid="input-clinic-break-start"
                 />
               </div>
@@ -300,7 +363,9 @@ export default function Clinics() {
                   id="clinic-break-end"
                   type="time"
                   value={formData.breakEndTime}
-                  onChange={e => setFormData(f => ({ ...f, breakEndTime: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((f) => ({ ...f, breakEndTime: e.target.value }))
+                  }
                   data-testid="input-clinic-break-end"
                 />
               </div>
@@ -313,7 +378,12 @@ export default function Clinics() {
                 min={5}
                 max={120}
                 value={formData.slotDurationMinutes}
-                onChange={e => setFormData(f => ({ ...f, slotDurationMinutes: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setFormData((f) => ({
+                    ...f,
+                    slotDurationMinutes: Number(e.target.value),
+                  }))
+                }
                 data-testid="input-clinic-slot-duration"
               />
             </div>
@@ -321,7 +391,9 @@ export default function Clinics() {
               <Switch
                 id="clinic-active"
                 checked={formData.active}
-                onCheckedChange={checked => setFormData(f => ({ ...f, active: checked }))}
+                onCheckedChange={(checked) =>
+                  setFormData((f) => ({ ...f, active: checked }))
+                }
                 data-testid="switch-clinic-form-active"
               />
               <Label htmlFor="clinic-active">Clinica ativa</Label>
@@ -336,7 +408,11 @@ export default function Clinics() {
               disabled={!formData.name || isCreating || isUpdating}
               data-testid="button-submit-clinic"
             >
-              {isCreating || isUpdating ? "Salvando..." : editingId ? "Salvar" : "Cadastrar"}
+              {isCreating || isUpdating
+                ? "Salvando..."
+                : editingId
+                  ? "Salvar"
+                  : "Cadastrar"}
             </Button>
           </DialogFooter>
         </DialogContent>

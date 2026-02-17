@@ -9,7 +9,11 @@ export function useAuth() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: user, isLoading, error } = useQuery({
+  const {
+    data: user,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: [api.auth.me.path],
     queryFn: async () => {
       const res = await fetch(api.auth.me.path, { credentials: "include" });
@@ -37,20 +41,26 @@ export function useAuth() {
     },
     onSuccess: (user) => {
       queryClient.setQueryData([api.auth.me.path], user);
-      toast({ title: "Bem-vindo de volta!", description: `Logado como ${user.name}` });
+      toast({
+        title: "Bem-vindo de volta!",
+        description: `Logado como ${user.name}`,
+      });
     },
     onError: (error) => {
-      toast({ 
-        title: "Falha no Login", 
-        description: error.message, 
-        variant: "destructive" 
+      toast({
+        title: "Falha no Login",
+        description: error.message,
+        variant: "destructive",
       });
     },
   });
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await fetch(api.auth.logout.path, { method: api.auth.logout.method, credentials: "include" });
+      await fetch(api.auth.logout.path, {
+        method: api.auth.logout.method,
+        credentials: "include",
+      });
     },
     onSuccess: () => {
       queryClient.setQueryData([api.auth.me.path], null);
